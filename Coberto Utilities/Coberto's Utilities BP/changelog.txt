@@ -1,0 +1,6 @@
+1.0.0
+- Initial release adds many utility functions and scripts
+- Added World Cleanup/Entity Cleaner function
+- Added Creeper Anti-Grief JSON
+- Added Civilian Role and Friendly Fire (Teams)
+- Added Transfer Player script

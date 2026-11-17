@@ -1,0 +1,40 @@
+{
+  "format_version": 2,
+    "header": {
+        "description": "Numerous functions and utility features for your world.",
+        "name": "Coberto's Utilities",
+        "uuid": "f28bbd62-d044-4d93-81c1-d4da40eb739f",
+        "version": [ 1, 0, 0 ],
+        "min_engine_version": [ 1, 20, 30 ]
+    },
+  "modules": [
+    {
+      "description": "Behavior",
+      "type": "data",
+      "uuid": "3e83393b-2456-4772-8d7b-964b0bb28041",
+      "version": [ 1, 0, 0 ]
+    },
+    {
+			"type": "script",
+			"language": "javascript",
+			"uuid": "eb4052a0-6cb4-4daa-a359-403d25b8a573",
+			"entry": "scripts/main.js",
+			"version": [ 1, 0, 0 ]
+    }
+  ],
+  "capabilities": [ "script_eval" ],
+	"dependencies": [
+		{
+			"module_name": "@minecraft/server",
+			"version": "beta"
+		},
+		{
+			"module_name": "@minecraft/server-ui",
+			"version": "2.1.0-beta"
+		},
+		{
+			"module_name": "@minecraft/server-admin",
+			"version": "1.0.0-beta"
+		}
+	]
+}
