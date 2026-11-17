@@ -4,8 +4,8 @@
     "description": "Numerous functions and utility features for your world.",
     "name": "Coberto's Utilities",
     "uuid": "d2aec6cb-f598-4099-8288-50a6659bcd38",
-    "version": [ 1, 1, 0 ],
-    "min_engine_version": [ 1, 20, 30 ]
+    "version": [ 1, 1, 1 ],
+    "min_engine_version": [ 1, 26, 60 ]
   },
   "modules": [
     {
@@ -13,13 +13,6 @@
       "type": "resources",
       "uuid": "a7761f0e-a478-4f1c-8251-04c4446777d7",
       "version": [ 1, 0, 0 ]
-    }
-  ],
-  "capabilities": [ "script_eval" ],
-  "dependencies": [
-    {
-      "module_name": "@minecraft/server",
-      "version": "1.6.0"
     }
   ]
 }
