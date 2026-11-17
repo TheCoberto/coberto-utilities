@@ -4,10 +4,47 @@ import {
   CommandPermissionLevel,
   CustomCommandSource,
   CustomCommandStatus,
+  world,
 } from "@minecraft/server";
 import { transferPlayer } from "@minecraft/server-admin";
 
+// ---------- Creeper anti-grief ----------
+// World setting: true = creepers break blocks like vanilla. Off by default,
+// so creeper explosions still hurt players and mobs but leave blocks alone.
+const CREEPER_GRIEFING = "thecoberto:creeper_griefing";
+
+const creepersBreakBlocks = () => world.getDynamicProperty(CREEPER_GRIEFING) === true;
+
+world.beforeEvents.explosion.subscribe((event) => {
+  if (event.source?.typeId !== "minecraft:creeper" || creepersBreakBlocks()) return;
+  event.setImpactedBlocks([]);
+});
+
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
+  customCommandRegistry.registerCommand(
+    {
+      name: "ev:creepergriefing",
+      description: "Choose whether creeper explosions break blocks",
+      permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
+      cheatsRequired: false,
+      optionalParameters: [{ type: CustomCommandParamType.Boolean, name: "breakBlocks" }],
+    },
+    (origin, breakBlocks) => {
+      if (breakBlocks === undefined) {
+        return {
+          status: CustomCommandStatus.Success,
+          message: `Creepers ${creepersBreakBlocks() ? "§cbreak§r" : "§adon't break§r"} blocks. Use /ev:creepergriefing true or false to change it.`,
+        };
+      }
+      // World settings can't be saved from inside a command, so save next tick.
+      system.run(() => {
+        world.setDynamicProperty(CREEPER_GRIEFING, breakBlocks);
+        world.sendMessage(`§6Utilities:§r Creepers ${breakBlocks ? "§cnow break§r" : "§ano longer break§r"} blocks.`);
+      });
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+
   customCommandRegistry.registerCommand(
     {
       name: "ev:transfer",
