@@ -1,3 +1,7 @@
+1.1.0
+- New Slot Machine block: use it to pick a Low Risk or High Roller bet and play Mystical Slots
+- The Money and slots scoreboards are created automatically the first time someone plays
+
 1.0.2
 - /ev:transfer can now only be used by operators, from in-game chat (not command blocks or the server console)
 - Creeper anti-grief now works through the script instead of replacing the creeper, so creepers stay up to date with vanilla

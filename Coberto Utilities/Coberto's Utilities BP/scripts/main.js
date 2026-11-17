@@ -7,6 +7,7 @@ import {
   world,
 } from "@minecraft/server";
 import { transferPlayer } from "@minecraft/server-admin";
+import "./slot_machine.js";
 
 // ---------- Creeper anti-grief ----------
 // World setting: true = creepers break blocks like vanilla. Off by default,
