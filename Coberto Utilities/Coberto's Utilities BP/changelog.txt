@@ -1,3 +1,6 @@
+1.0.1
+- New pack and module UUIDs so Utilities can be installed alongside the standalone World Cleanup and Transfer Player packs
+
 1.0.0
 - Initial release adds many utility functions and scripts
 - Added World Cleanup/Entity Cleaner function
