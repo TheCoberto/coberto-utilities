@@ -6,7 +6,7 @@
 - **Creeper anti-grief:** creeper explosions still hurt players and mobs but don't break blocks. Operators can change this with `/ev:creepergriefing true` (creepers break blocks) or `false`. Run it with no value to see the current setting.
 - **Teams:** tag-based civilian role and friendly-fire protection.
 - **Transfer Player:** `/ev:transfer <players> <serverIp> <serverPort>` sends players to another server. Only operators can use it, from in-game chat. Any player can be sent.
-- **Slots:** low-risk and high-roller slot machine functions.
+- **Slots:** a **Slot Machine** block (in the creative inventory under Items). Use it to open the Mystical Slots menu and bet from your `Money` score: Low Risk (100) or High Roller (10,000). The `slots_low_risk_bet` and `slots_high_roller_bet` functions still work on their own, e.g. from a command block. This is also available on its own as the Slot Machine pack ([slot-machine](https://github.com/TheCoberto/slot-machine)). Keep the slot machine files (`blocks/slot_machine.json`, `scripts/slot_machine.js`, the `slots_*` functions and the textures) the same in both. Install one or the other, not both.
 
 Requires the **Beta APIs** experiment, because the scripts use beta versions of `@minecraft/server`, `@minecraft/server-ui` and `@minecraft/server-admin`.
 
