@@ -1,3 +1,6 @@
+1.1.1
+- Updated to the Script API beta versions for Minecraft 1.26.60+ (still needs the Beta APIs experiment), so the scripts load again
+
 1.1.0
 - New Slot Machine block: use it to pick a Low Risk or High Roller bet and play Mystical Slots
 - The Money and slots scoreboards are created automatically the first time someone plays
