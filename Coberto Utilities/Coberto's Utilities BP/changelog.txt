@@ -1,3 +1,6 @@
+1.0.2
+- /ev:transfer can now only be used by operators, from in-game chat (not command blocks or the server console)
+
 1.0.1
 - New pack and module UUIDs so Utilities can be installed alongside the standalone World Cleanup and Transfer Player packs
 
