@@ -6,6 +6,7 @@ import {
 	PlayerPermissionLevel,
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { CUSTOM_SONGS } from "./custom_songs.js";
 
 // Music Selector block (coberto:music_selector). Players use it to pay Money
 // and queue a music disc at that selector. Each selector has its own queue
@@ -44,8 +45,14 @@ const TRACKS = [
 	{ id: "tears", name: "Tears", length: 175 },
 	{ id: "lava_chicken", name: "Lava Chicken", length: 135 },
 ];
+const DISC_IDS = TRACKS.map((t) => t.id);
+// Songs from scripts/custom_songs.js, played from sounds/custom in the resource pack.
+for (const song of CUSTOM_SONGS) {
+	if (DISC_IDS.includes(song.id)) continue;
+	TRACKS.push({ id: String(song.id), name: String(song.name ?? song.id), length: Math.max(1, Number(song.length) || 180), custom: true });
+}
 const TRACK = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
-const soundId = (track) => `record.${track.id}`;
+const soundId = (track) => (track.custom ? `coberto.song.${track.id}` : `record.${track.id}`);
 
 const DEFAULTS = {
 	price: 500, // Money to queue a song
@@ -74,6 +81,14 @@ function getSettings() {
 	settings = { ...JSON.parse(JSON.stringify(DEFAULTS)), ...saved };
 	settings.allowed = settings.allowed.filter((id) => TRACK[id]);
 	settings.playlist = settings.playlist.filter((id) => TRACK[id]);
+	// Songs added since the settings were saved start out queueable and in autoplay.
+	const known = saved.known ?? DISC_IDS;
+	for (const t of TRACKS) {
+		if (known.includes(t.id)) continue;
+		if (!settings.allowed.includes(t.id)) settings.allowed.push(t.id);
+		if (!settings.playlist.includes(t.id)) settings.playlist.push(t.id);
+	}
+	settings.known = TRACKS.map((t) => t.id);
 	return settings;
 }
 
