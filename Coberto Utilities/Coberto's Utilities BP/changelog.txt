@@ -1,3 +1,7 @@
+1.2.0
+- New Mob Money: players earn Money for killing mobs (off until an operator runs /ev:mobmoney true)
+- Operators choose the reward range, which mobs pay (hostile, all, or one by one with their own amounts) and whether rewards show in chat, above the hotbar, both or neither
+
 1.1.1
 - Updated to the Script API beta versions for Minecraft 1.26.60+ (still needs the Beta APIs experiment), so the scripts load again
 
