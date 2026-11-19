@@ -1,3 +1,9 @@
+1.3.0
+- Teams are now set up in game: /ev:teamcreate, /ev:teamdelete, /ev:teamjoin, /ev:teamleave and /ev:teams. No more built-in team names
+- New /ev:civilian to make players civilians (no PvP either way)
+- Arrows, tridents and tamed pets count as the player who fired or owns them
+- No longer replaces the vanilla player, so players stay up to date with vanilla
+
 1.2.0
 - New Mob Money: players earn Money for killing mobs (off until an operator runs /ev:mobmoney true)
 - Operators choose the reward range, which mobs pay (hostile, all, or one by one with their own amounts) and whether rewards show in chat, above the hotbar, both or neither
