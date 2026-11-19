@@ -7,6 +7,12 @@
 		"coberto_slot_machine_front": { "textures": "textures/blocks/slot_machine_front" },
 		"coberto_slot_machine_side": { "textures": "textures/blocks/slot_machine_side" },
 		"coberto_slot_machine_top": { "textures": "textures/blocks/slot_machine_top" },
-		"coberto_slot_machine_bottom": { "textures": "textures/blocks/slot_machine_bottom" }
+		"coberto_slot_machine_bottom": { "textures": "textures/blocks/slot_machine_bottom" },
+		"coberto_crate_side": { "textures": "textures/blocks/crate_side" },
+		"coberto_crate_top": { "textures": "textures/blocks/crate_top" },
+		"coberto_spooky_crate_side": { "textures": "textures/blocks/spooky_crate_side" },
+		"coberto_spooky_crate_top": { "textures": "textures/blocks/spooky_crate_top" },
+		"coberto_holiday_crate_side": { "textures": "textures/blocks/holiday_crate_side" },
+		"coberto_holiday_crate_top": { "textures": "textures/blocks/holiday_crate_top" }
 	}
 }

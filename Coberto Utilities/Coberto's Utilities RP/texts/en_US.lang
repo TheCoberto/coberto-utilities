@@ -1,1 +1,4 @@
 tile.coberto:slot_machine.name=Slot Machine
+tile.coberto:crate.name=Crate
+tile.coberto:spooky_crate.name=Spooky Crate
+tile.coberto:holiday_crate.name=Holiday Crate
