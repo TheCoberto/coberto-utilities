@@ -8,7 +8,8 @@ import {
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 // Music Selector block (coberto:music_selector). Players use it to pay Money
-// and queue a music disc. Songs play one after another; each player has to
+// and queue a music disc at that selector. Each selector has its own queue
+// and plays its songs like a jukebox, heard only nearby. Each player has to
 // wait a while between queueing songs. A floating label above every selector
 // shows "Now Playing: <song>". Operators change the price, cooldown, which
 // songs can be queued and the autoplay loop from the selector or /ev:music.
@@ -52,7 +53,6 @@ const DEFAULTS = {
 	cooldown: 150, // seconds between a player's songs
 	maxQueue: 5,
 	allowed: TRACKS.map((t) => t.id), // songs players can queue
-	playWhere: "nearby", // "nearby" = heard around each selector, "world" = everyone everywhere
 	autoplay: false, // loop the playlist when nobody has queued anything
 	shuffle: false,
 	playlist: TRACKS.map((t) => t.id),
@@ -83,11 +83,32 @@ function saveSettings() {
 
 const priceOf = (id) => getSettings().prices[id] ?? getSettings().price;
 
-// ---------- Playing ----------
+// ---------- Stations (one per selector) ----------
 
-let current; // { id, by, endsAt (tick) }
-const queue = []; // [{ id, by }]
-let autoplayIndex = 0;
+// Each selector is a "station" with its own song and queue, keyed by where it
+// is. A station only moves on while its selector is loaded.
+const stations = new Map(); // key -> { key, dimension, x, y, z, current, queue, autoplayIndex }
+
+const HEAR_RANGE = 64; // blocks: who gets chat messages and has the song stopped
+
+function stationAt(dimension, x, y, z) {
+	const key = `${dimension.id}:${x},${y},${z}`;
+	let st = stations.get(key);
+	if (!st) {
+		st = { key, dimension, x, y, z, current: undefined, queue: [], autoplayIndex: 0 };
+		stations.set(key, st);
+	}
+	st.dimension = dimension;
+	return st;
+}
+
+const center = (st) => ({ x: st.x + 0.5, y: st.y + 0.5, z: st.z + 0.5 });
+
+function tellNearby(st, message) {
+	try {
+		for (const p of st.dimension.getPlayers({ location: center(st), maxDistance: HEAR_RANGE })) p.sendMessage(message);
+	} catch {}
+}
 
 function labels() {
 	const found = [];
@@ -101,85 +122,79 @@ function labels() {
 	return found;
 }
 
-function play(entry) {
+function play(st, entry) {
 	const track = TRACK[entry.id];
-	current = { ...entry, endsAt: system.currentTick + track.length * 20 };
-	if (getSettings().playWhere === "world") {
-		world.playMusic(soundId(track), { fade: 0.5, loop: false });
-	} else {
-		for (const label of labels()) {
-			try {
-				label.dimension.playSound(soundId(track), label.location, { volume: 4 });
-			} catch {}
-		}
-	}
-	world.sendMessage(`${PREFIX} Now playing §b${track.name}§r${entry.by ? ` (queued by ${entry.by})` : ""}.`);
-	updateLabels();
+	st.current = { ...entry, endsAt: system.currentTick + track.length * 20 };
+	try {
+		st.dimension.playSound(soundId(track), center(st), { volume: 4 });
+	} catch {}
+	tellNearby(st, `${PREFIX} Now playing §b${track.name}§r${entry.by ? ` (queued by ${entry.by})` : ""}.`);
 }
 
-function stopCurrent() {
-	if (!current) return;
-	const sound = soundId(TRACK[current.id]);
+function stopCurrent(st) {
+	if (!st.current) return;
+	const { x, y, z } = center(st);
 	try {
-		world.stopMusic();
+		st.dimension.runCommand(`stopsound @a[x=${x},y=${y},z=${z},r=${HEAR_RANGE}] ${soundId(TRACK[st.current.id])}`);
 	} catch {}
-	try {
-		world.getDimension("overworld").runCommand(`stopsound @a ${sound}`);
-	} catch {}
-	current = undefined;
+	st.current = undefined;
 }
 
-function nextAutoplay() {
+function nextAutoplay(st) {
 	const s = getSettings();
 	if (!s.autoplay || !s.playlist.length) return undefined;
 	let id;
 	if (s.shuffle) {
-		const choices = s.playlist.length > 1 ? s.playlist.filter((t) => t !== current?.id) : s.playlist;
+		const choices = s.playlist.length > 1 ? s.playlist.filter((t) => t !== st.current?.id) : s.playlist;
 		id = choices[Math.floor(Math.random() * choices.length)];
 	} else {
-		id = s.playlist[autoplayIndex % s.playlist.length];
-		autoplayIndex = (autoplayIndex + 1) % s.playlist.length;
+		id = s.playlist[st.autoplayIndex % s.playlist.length];
+		st.autoplayIndex = (st.autoplayIndex + 1) % s.playlist.length;
 	}
 	return { id };
 }
 
-function playNext() {
-	stopCurrent();
-	const next = queue.shift() ?? nextAutoplay();
-	if (next) play(next);
-	else updateLabels();
+function playNext(st) {
+	stopCurrent(st);
+	const next = st.queue.shift() ?? nextAutoplay(st);
+	if (next) play(st, next);
 }
 
-function updateLabels() {
-	let text;
-	if (current) {
-		text = `§dNow Playing:§f ${TRACK[current.id].name}`;
-		if (queue.length) text += `\n§7Up next: ${TRACK[queue[0].id].name}`;
-	} else {
-		text = "§dMusic Selector\n§7Use me to pick a song!";
-	}
+function labelText(st) {
+	if (!st?.current) return "§dMusic Selector\n§7Use me to pick a song!";
+	let text = `§dNow Playing:§f ${TRACK[st.current.id].name}`;
+	if (st.queue.length) text += `\n§7Up next: ${TRACK[st.queue[0].id].name}`;
+	return text;
+}
+
+// Every second: move each loaded station along and update its label.
+system.runInterval(() => {
 	for (const label of labels()) {
 		try {
-			// Remove labels whose selector was broken or blown up.
-			const below = label.dimension.getBlock({
-				x: Math.floor(label.location.x),
-				y: Math.floor(label.location.y - 1),
-				z: Math.floor(label.location.z),
-			});
-			if (below && below.typeId !== SELECTOR) {
+			const x = Math.floor(label.location.x);
+			const y = Math.floor(label.location.y - 1);
+			const z = Math.floor(label.location.z);
+			const below = label.dimension.getBlock({ x, y, z });
+			if (!below) continue;
+			if (below.typeId !== SELECTOR) {
+				// Its selector was broken or blown up.
+				stopAndForget(stationAt(label.dimension, x, y, z));
 				label.remove();
 				continue;
 			}
+			const st = stationAt(label.dimension, x, y, z);
+			const due = st.current ? system.currentTick >= st.current.endsAt : st.queue.length > 0 || getSettings().autoplay;
+			if (due) playNext(st);
+			const text = labelText(st);
 			if (label.nameTag !== text) label.nameTag = text;
 		} catch {}
 	}
-}
-
-system.runInterval(() => {
-	if (current && system.currentTick >= current.endsAt) playNext();
-	else if (!current && (queue.length || getSettings().autoplay)) playNext();
-	else updateLabels();
 }, 20);
+
+function stopAndForget(st) {
+	stopCurrent(st);
+	stations.delete(st.key);
+}
 
 // ---------- Placing and breaking ----------
 
@@ -199,15 +214,20 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 			system.run(() => {
 				removeLabel(dimension, block);
 				const label = dimension.spawnEntity(LABEL, labelSpot(block));
-				label.nameTag = "§dMusic Selector";
-				updateLabels();
+				label.nameTag = labelText();
 			});
 		},
 		onPlayerBreak: ({ block, dimension }) => {
-			system.run(() => removeLabel(dimension, block));
+			const where = { x: block.x, y: block.y, z: block.z };
+			system.run(() => {
+				stopAndForget(stationAt(dimension, where.x, where.y, where.z));
+				removeLabel(dimension, where);
+			});
 		},
-		onPlayerInteract: ({ player }) => {
-			if (player) system.run(() => openMenu(player));
+		onPlayerInteract: ({ block, player }) => {
+			if (!player) return;
+			const st = stationAt(block.dimension, block.x, block.y, block.z);
+			system.run(() => openMenu(player, st));
 		},
 	});
 
@@ -231,21 +251,37 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 	customCommandRegistry.registerCommand(
 		{
 			name: "ev:musicskip",
-			description: "Skip the song that's playing",
+			description: "Skip the song at the nearest Music Selector",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
 		},
-		() => {
-			system.run(skip);
+		(origin) => {
+			const from = origin.sourceEntity ?? origin.sourceBlock;
+			if (!from) return { status: CustomCommandStatus.Failure, message: "Run /ev:musicskip near a Music Selector." };
+			const dimension = from.dimension;
+			const location = from.location;
+			system.run(() => {
+				const [label] = dimension.getEntities({ type: LABEL, location, maxDistance: HEAR_RANGE, closest: 1 });
+				if (!label) return;
+				const { x, y, z } = label.location;
+				skip(stationAt(dimension, Math.floor(x), Math.floor(y - 1), Math.floor(z)));
+			});
 			return { status: CustomCommandStatus.Success };
 		}
 	);
 });
 
-function skip() {
-	if (!current) return;
-	world.sendMessage(`${PREFIX} Skipped §b${TRACK[current.id].name}§r.`);
-	playNext();
+function skip(st) {
+	if (!st?.current) return;
+	tellNearby(st, `${PREFIX} Skipped §b${TRACK[st.current.id].name}§r.`);
+	playNext(st);
+}
+
+function clearStation(st) {
+	if (!st.current && !st.queue.length) return;
+	st.queue.length = 0;
+	stopCurrent(st);
+	tellNearby(st, `${PREFIX} The music was stopped.`);
 }
 
 // ---------- Player menu ----------
@@ -276,22 +312,21 @@ function cooldownLeft(player) {
 const formatTime = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 const formatNumber = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-async function openMenu(player) {
+async function openMenu(player, st) {
 	if (playersInMenu.has(player.id)) return;
 	playersInMenu.add(player.id);
 	try {
 		const s = getSettings();
-		const op = isOperator(player);
 		const lines = [];
-		if (current) {
-			const left = Math.max(0, Math.ceil((current.endsAt - system.currentTick) / 20));
-			lines.push(`§dNow Playing:§r ${TRACK[current.id].name} §7(${formatTime(left)} left)`);
+		if (st.current) {
+			const left = Math.max(0, Math.ceil((st.current.endsAt - system.currentTick) / 20));
+			lines.push(`§dNow Playing:§r ${TRACK[st.current.id].name} §7(${formatTime(left)} left)`);
 		} else {
 			lines.push("§7Nothing is playing.");
 		}
-		if (queue.length) {
+		if (st.queue.length) {
 			lines.push("", "§eUp next:");
-			queue.forEach((q, i) => lines.push(` ${i + 1}. ${TRACK[q.id].name} §7- ${q.by}`));
+			st.queue.forEach((q, i) => lines.push(` ${i + 1}. ${TRACK[q.id].name} §7- ${q.by}`));
 		}
 		lines.push("", `Balance: §a${formatNumber(getMoney(player))} Money§r`);
 		const wait = cooldownLeft(player);
@@ -301,17 +336,21 @@ async function openMenu(player) {
 		if (!songs.length) lines.push("", "§7No songs can be queued right now.");
 		const form = new ActionFormData().title("§dMusic Selector").body(lines.join("\n"));
 		for (const t of songs) form.button(`${t.name}\n§8${formatNumber(priceOf(t.id))} Money`);
-		if (op) {
-			form.button("§6Settings");
-			if (current) form.button("§cSkip song");
+
+		// Operator buttons after the songs: [text, action]
+		const extra = [];
+		if (isOperator(player)) {
+			extra.push(["§6Settings", () => showWhenChatCloses(player, settingsMenu)]);
+			if (st.current) extra.push(["§cSkip song", () => skip(st)]);
+			if (st.current || st.queue.length) extra.push(["§cStop and clear queue", () => clearStation(st)]);
 		}
+		for (const [text] of extra) form.button(text);
 
 		const response = await form.show(player);
 		if (response.canceled || response.selection === undefined || !player.isValid) return;
 		const pick = response.selection;
-		if (pick < songs.length) queueSong(player, songs[pick]);
-		else if (pick === songs.length) await showWhenChatCloses(player, settingsMenu);
-		else skip();
+		if (pick < songs.length) queueSong(player, st, songs[pick]);
+		else await extra[pick - songs.length]?.[1]();
 	} catch (e) {
 		console.warn(`[Music] ${e}`);
 	} finally {
@@ -319,15 +358,15 @@ async function openMenu(player) {
 	}
 }
 
-function queueSong(player, track) {
+function queueSong(player, st, track) {
 	const s = getSettings();
 	if (!s.allowed.includes(track.id)) return player.sendMessage(`${PREFIX} §c${track.name} can't be queued.`);
 	const wait = cooldownLeft(player);
 	if (wait) return player.sendMessage(`${PREFIX} §cWait ${formatTime(wait)} before queueing another song.`);
-	if (queue.length >= s.maxQueue)
-		return player.sendMessage(`${PREFIX} §cThe queue is full (${s.maxQueue} songs). Try again later.`);
-	if (queue.some((q) => q.id === track.id) || current?.id === track.id)
-		return player.sendMessage(`${PREFIX} §c${track.name} is already playing or queued.`);
+	if (st.queue.length >= s.maxQueue)
+		return player.sendMessage(`${PREFIX} §cThis queue is full (${s.maxQueue} songs). Try again later.`);
+	if (st.queue.some((q) => q.id === track.id) || (st.current?.by && st.current.id === track.id))
+		return player.sendMessage(`${PREFIX} §c${track.name} is already playing or queued here.`);
 
 	const price = priceOf(track.id);
 	const money = getMoney(player);
@@ -342,14 +381,10 @@ function queueSong(player, track) {
 	player.setDynamicProperty(COOLDOWN_KEY, Date.now() + s.cooldown * 1000);
 
 	// A song someone paid for interrupts the autoplay loop.
-	const interruptAutoplay = current && !current.by;
-	queue.push({ id: track.id, by: player.name });
-	if (interruptAutoplay || !current) {
-		playNext();
-	} else {
-		world.sendMessage(`${PREFIX} ${player.name} queued §b${track.name}§r (#${queue.length} in line).`);
-		updateLabels();
-	}
+	const startNow = !st.current || !st.current.by;
+	st.queue.push({ id: track.id, by: player.name });
+	if (startNow) playNext(st);
+	else tellNearby(st, `${PREFIX} ${player.name} queued §b${track.name}§r (#${st.queue.length} in line).`);
 	player.playSound("random.orb");
 }
 
@@ -379,10 +414,11 @@ async function settingsMenu(player) {
 		.title("§6Music Settings")
 		.body(
 			[
+				"These apply to every Music Selector. Each selector keeps its own queue.",
+				"",
 				`Price: §a${formatNumber(s.price)} Money§r per song`,
 				`Cooldown: ${formatTime(s.cooldown)} between a player's songs`,
-				`Queue: up to ${s.maxQueue} songs`,
-				`Played: ${s.playWhere === "world" ? "for everyone, everywhere" : "near each Music Selector"}`,
+				`Queue: up to ${s.maxQueue} songs per selector`,
 				`Songs players can queue: ${s.allowed.length}/${TRACKS.length}`,
 				`Autoplay: ${s.autoplay ? `§aon§r (${s.playlist.length} songs${s.shuffle ? ", shuffled" : ""})` : "§coff§r"}`,
 			].join("\n")
@@ -391,8 +427,7 @@ async function settingsMenu(player) {
 		.button("Songs players can queue")
 		.button("Song prices")
 		.button("Autoplay loop")
-		.button(current ? "§cSkip song" : "§8Skip song")
-		.button("§cStop music and clear queue")
+		.button("§cStop every selector")
 		.button("Close");
 	const response = await show(player, form);
 	if (!response) return;
@@ -410,13 +445,7 @@ async function settingsMenu(player) {
 			await editAutoplay(player);
 			break;
 		case 4:
-			skip();
-			break;
-		case 5:
-			queue.length = 0;
-			stopCurrent();
-			updateLabels();
-			world.sendMessage(`${PREFIX} The music was stopped.`);
+			for (const st of stations.values()) clearStation(st);
 			break;
 		default:
 			return;
@@ -426,25 +455,21 @@ async function settingsMenu(player) {
 
 async function editGeneral(player) {
 	const s = getSettings();
-	const where = ["nearby", "world"];
 	const form = new ModalFormData()
 		.title("Price, cooldown and queue")
 		.textField("Money to queue a song", "500", { defaultValue: String(s.price) })
 		.textField("Seconds a player waits between songs", "150", { defaultValue: String(s.cooldown) })
-		.slider("Most songs in the queue", 1, 20, { valueStep: 1, defaultValue: s.maxQueue })
-		.dropdown("Who hears the music", ["Players near a Music Selector", "Everyone, everywhere"], {
-			defaultValueIndex: where.indexOf(s.playWhere),
-		});
+		.slider("Most songs in each selector's queue", 1, 20, { valueStep: 1, defaultValue: s.maxQueue });
 	const response = await show(player, form);
 	if (!response) return;
-	const [price, cooldown, maxQueue, whereIndex] = response.formValues;
+	const [price, cooldown, maxQueue] = response.formValues;
 	const p = Math.floor(Number(price));
 	const c = Math.floor(Number(cooldown));
 	if (!Number.isFinite(p) || p < 0 || !Number.isFinite(c) || c < 0) {
 		player.sendMessage(`${PREFIX} §cPrice and cooldown must be 0 or more.`);
 		return;
 	}
-	Object.assign(s, { price: p, cooldown: c, maxQueue, playWhere: where[whereIndex] });
+	Object.assign(s, { price: p, cooldown: c, maxQueue });
 	saveSettings();
 	player.sendMessage(`${PREFIX} Saved: ${formatNumber(p)} Money per song, ${formatTime(c)} cooldown.`);
 }
@@ -463,7 +488,9 @@ async function editPrices(player) {
 	const s = getSettings();
 	const form = new ModalFormData().title("Song prices");
 	for (const t of TRACKS) {
-		form.textField(t.name, `${s.price} (default)`, { defaultValue: s.prices[t.id] === undefined ? "" : String(s.prices[t.id]) });
+		form.textField(t.name, `${s.price} (default)`, {
+			defaultValue: s.prices[t.id] === undefined ? "" : String(s.prices[t.id]),
+		});
 	}
 	const response = await show(player, form);
 	if (!response) return;
@@ -491,11 +518,10 @@ async function editAutoplay(player) {
 	s.autoplay = autoplay;
 	s.shuffle = shuffle;
 	s.playlist = TRACKS.filter((_, i) => picked[i]).map((t) => t.id);
-	autoplayIndex = 0;
 	saveSettings();
-	if (!autoplay && current && !current.by) {
-		stopCurrent();
-		updateLabels();
+	for (const st of stations.values()) {
+		st.autoplayIndex = 0;
+		if (!autoplay && st.current && !st.current.by) stopCurrent(st);
 	}
 	player.sendMessage(`${PREFIX} Autoplay ${autoplay ? `on with ${s.playlist.length} songs` : "off"}.`);
 }
