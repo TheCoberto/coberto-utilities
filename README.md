@@ -31,6 +31,13 @@
 
 - **Classes:** players get one of 15 classes (Warrior, Acrobat, Ghoul, Pyro, Aquarian, Glider, Paladin, Sentinel, Miner, Tank, Plaguebearer, Bard, Druid, Necromancer, Vampire). Each gives lasting effects and some have abilities, like Pyro setting enemies on fire with an off-hand item or Vampire healing on hits. Players have one class at a time; picking another replaces it. The class is saved on the player and kept through death. Operators pick their own class from a menu with `/ev:class`, and set anyone's with `/ev:setclass <players> <class>` (or `none`), which works from command blocks and NPC buttons: give an NPC a button that runs `/ev:setclass @initiator pyro` and players become a Pyro by clicking it.
 
+- **Adventure Zones:** areas where players are switched to Adventure mode, and back to Survival when they leave. This replaces command blocks that change players within a radius. Players inside also get the `inside_adventure_zone` tag, so Teams blocks PvP there. Only players in Survival are changed, so operators in Creative or Spectator are left alone. Operator commands:
+  - `/ev:zonecreate <name> <radius> [allHeights]` makes a zone centered where you stand (or at a command block). `allHeights` true ignores height, like a column; otherwise it's a sphere.
+  - `/ev:zones` lists the zones. `/ev:zonedelete <name>` deletes one.
+  - `/ev:zone [name]` opens a menu to rename a zone, turn it on or off, change its radius or height setting, move its center to where you stand, set the enter and leave messages (shown above the hotbar; `{player}`, `{zone}` and `&` colors work) or delete it. With no name it lists the zones and can make a new one.
+
+  Zones are saved in the world. Remove the old command blocks once a zone covers the same area: they and the zone would fight over the tag.
+
 Requires the **Beta APIs** experiment, because the scripts use beta versions of `@minecraft/server`, `@minecraft/server-ui` and `@minecraft/server-admin`.
 
 ## Building

@@ -8,6 +8,7 @@ import {
 } from "@minecraft/server";
 import { transferPlayer } from "@minecraft/server-admin";
 import "./slot_machine.js";
+import "./adventure_zones.js";
 import "./mob_money.js";
 import "./teams.js";
 import "./gamemode.js";
