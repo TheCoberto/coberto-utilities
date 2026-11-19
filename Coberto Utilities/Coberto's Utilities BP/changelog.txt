@@ -1,3 +1,8 @@
+1.7.0
+- New Classes: pick one of 15 classes with /ev:class (Warrior, Acrobat, Ghoul, Pyro, Aquarian, Glider, Paladin, Sentinel, Miner, Tank, Plaguebearer, Bard, Druid, Necromancer, Vampire), each with its own effects and abilities
+- Players have one class at a time and keep it through death
+- Operators can hand out classes with /ev:setclass, including from NPC buttons (/ev:setclass @initiator pyro)
+
 1.6.0
 - New Activity Rewards: active players earn Money over time (off until an operator runs /ev:activity true)
 - Players who stop moving are marked AFK with a big "You are AFK!" title and the afk tag, and their reward timer pauses
