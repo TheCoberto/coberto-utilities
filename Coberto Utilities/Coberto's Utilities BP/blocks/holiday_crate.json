@@ -1,0 +1,24 @@
+{
+	// Loot crate: using it drops random loot and removes it (scripts/crates.js).
+	"format_version": "1.21.90",
+	"minecraft:block": {
+		"description": {
+			"identifier": "coberto:holiday_crate",
+			"menu_category": { "category": "items" }
+		},
+		"components": {
+			"coberto:loot_crate": {},
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:material_instances": {
+				"*": { "texture": "coberto_holiday_crate_side", "render_method": "opaque" },
+				"up": { "texture": "coberto_holiday_crate_top", "render_method": "opaque" },
+				"down": { "texture": "coberto_holiday_crate_top", "render_method": "opaque" }
+			},
+			// Breaking it by hand gives nothing: open it instead.
+			"minecraft:loot": "loot_tables/empty.json",
+			"minecraft:destructible_by_mining": { "seconds_to_destroy": 2 },
+			"minecraft:destructible_by_explosion": false,
+			"minecraft:map_color": "#8B5A2B"
+		}
+	}
+}
