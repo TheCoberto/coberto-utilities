@@ -1,3 +1,9 @@
+1.8.0
+- New Music Selector block: pay Money to queue music discs that play nearby like a jukebox, with a Now Playing label above it
+- Each selector has its own queue; players wait 2:30 between songs
+- Operators set prices, which songs can be queued and an autoplay loop with /ev:music
+- New Adventure Zones: players switch to Adventure inside a zone and back to Survival when they leave. Operators manage them with /ev:zonecreate, /ev:zones, /ev:zone and /ev:zonedelete
+
 1.7.1
 - /ev:class is now for operators only. Players get their class from NPCs or command blocks set up with /ev:setclass
 
