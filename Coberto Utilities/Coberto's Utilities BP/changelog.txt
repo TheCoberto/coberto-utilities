@@ -1,3 +1,6 @@
+1.7.1
+- /ev:class is now for operators only. Players get their class from NPCs or command blocks set up with /ev:setclass
+
 1.7.0
 - New Classes: pick one of 15 classes with /ev:class (Warrior, Acrobat, Ghoul, Pyro, Aquarian, Glider, Paladin, Sentinel, Miner, Tank, Plaguebearer, Bard, Druid, Necromancer, Vampire), each with its own effects and abilities
 - Players have one class at a time and keep it through death
