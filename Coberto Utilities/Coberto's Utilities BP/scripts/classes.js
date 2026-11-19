@@ -352,8 +352,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	registry.registerCommand(
 		{
 			name: "ev:class",
-			description: "Choose your class",
-			permissionLevel: CommandPermissionLevel.Any,
+			description: "Choose your class (operators only; players get classes from NPCs)",
+			permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
 			cheatsRequired: false,
 		},
 		(origin) => {
