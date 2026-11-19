@@ -21,7 +21,7 @@
 
   Kills with arrows and tridents count. Settings are saved in the world.
 - **Gamemode shortcuts:** operators can use `/gms`, `/gmc`, `/gma` and `/gmsp` (Survival, Creative, Adventure, Spectator) instead of `/gamemode <mode> @s`. Add players to change someone else, like `/gmc @a`. Their full names are `/ev:gms` and so on; the short form works when no other add-on uses the same name.
-- **Loot crates:** Crate, Spooky Crate and Holiday Crate blocks (in the creative inventory under Items) to hide around the map for events. Using one pops out random loot (diamonds, emeralds, gold, golden carrots, totems, shulker boxes and, very rarely, an Elytra) and the crate disappears. Breaking it gives nothing. Operators use `/ev:crates` to change each crate: add or remove items, set their weight (how often they come up, with the chance shown) and amounts, set how many items a crate gives, or reset to the defaults. Settings are saved in the world.
+- **Loot crates:** Crate, Spooky Crate and Holiday Crate blocks (in the creative inventory under Items) to hide around the map for events. Using one pops out random loot (diamonds, emeralds, gold, golden carrots, totems, shulker boxes and, very rarely, an Elytra or mace parts; Spooky Crates add pumpkins and jack o'lanterns, Holiday Crates cookies and snowballs) and the crate disappears. Breaking it gives nothing. Operators use `/ev:crates` to change each crate: add or remove items, set their weight (how often they come up, with the chance shown) and amounts, set how many items a crate gives, or reset to the defaults. Settings are saved in the world.
 
 Requires the **Beta APIs** experiment, because the scripts use beta versions of `@minecraft/server`, `@minecraft/server-ui` and `@minecraft/server-admin`.
 

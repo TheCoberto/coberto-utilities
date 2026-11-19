@@ -28,6 +28,9 @@ const COMMON_LOOT = [
 	{ item: "minecraft:totem_of_undying", weight: 6, min: 1, max: 1 },
 	{ item: "minecraft:undyed_shulker_box", weight: 4, min: 1, max: 1 },
 	{ item: "minecraft:elytra", weight: 1, min: 1, max: 1 },
+	// Mace parts
+	{ item: "minecraft:heavy_core", weight: 1, min: 1, max: 1 },
+	{ item: "minecraft:breeze_rod", weight: 3, min: 1, max: 3 },
 ];
 
 const DEFAULTS = {
@@ -35,12 +38,20 @@ const DEFAULTS = {
 	"coberto:spooky_crate": {
 		rollsMin: 3,
 		rollsMax: 5,
-		loot: [...COMMON_LOOT, { item: "minecraft:carved_pumpkin", weight: 15, min: 1, max: 2 }],
+		loot: [
+			...COMMON_LOOT,
+			{ item: "minecraft:carved_pumpkin", weight: 15, min: 1, max: 2 },
+			{ item: "minecraft:lit_pumpkin", weight: 10, min: 1, max: 2 }, // jack o'lantern
+		],
 	},
 	"coberto:holiday_crate": {
 		rollsMin: 3,
 		rollsMax: 5,
-		loot: [...COMMON_LOOT, { item: "minecraft:cookie", weight: 15, min: 4, max: 12 }],
+		loot: [
+			...COMMON_LOOT,
+			{ item: "minecraft:cookie", weight: 15, min: 4, max: 12 },
+			{ item: "minecraft:snowball", weight: 15, min: 8, max: 16 },
+		],
 	},
 };
 
@@ -123,12 +134,15 @@ function openCrate(block, player) {
 
 	const found = names.length ? names.join(", ") : "nothing... it was empty!";
 	player.sendMessage(`${type.color}${type.name}:§r You found ${found}`);
-	if (names.some((n) => n.endsWith("Elytra"))) {
-		world.sendMessage(`§6${player.name} found an §dElytra§6 in a ${type.name}!`);
+	for (const rare of names.filter((n) => /(Elytra|Heavy Core)$/.test(n))) {
+		world.sendMessage(`§6${player.name} found §d${rare.replace(/^\d+x /, "")}§6 in a ${type.name}!`);
 	}
 }
 
+const NAMES = { "minecraft:lit_pumpkin": "Jack o'Lantern", "minecraft:undyed_shulker_box": "Shulker Box" };
+
 function prettyName(item) {
+	if (NAMES[item]) return NAMES[item];
 	return item
 		.replace(/^minecraft:/, "")
 		.split("_")
