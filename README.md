@@ -4,7 +4,12 @@
 
 - **World Cleanup** (`/function cleanup`): clears hostile mobs, arrows, XP orbs and dropped items to reduce lag. This is also available on its own as the World Cleanup pack ([CleanupUtility](https://github.com/TheCoberto/CleanupUtility)). Keep the two `cleanup.mcfunction` files the same.
 - **Creeper anti-grief:** creeper explosions still hurt players and mobs but don't break blocks. Operators can change this with `/ev:creepergriefing true` (creepers break blocks) or `false`. Run it with no value to see the current setting.
-- **Teams:** tag-based civilian role and friendly-fire protection.
+- **Teams:** blocks player-vs-player damage between teammates, for civilians (`Civilian` tag) and inside adventure zones (`inside_adventure_zone` tag, given by command blocks). Only PvP is blocked; arrows, tridents and tamed pets count as their player. Teams are set up in game and saved in the world. Operator commands:
+  - `/ev:teamcreate <team>` and `/ev:teamdelete <team>` create and delete teams.
+  - `/ev:teamjoin <players> <team>` puts players on a team (taking them off any other). `/ev:teamleave <players>` takes them off.
+  - `/ev:civilian <players> true|false` makes players civilians or not.
+
+  Anyone can use `/ev:teams` to list the teams and who's online on each. A team's members are the players with a tag of the team's name, so `/tag` and `@a[tag=<team>]` work too. This is also available on its own as the Teams pack ([teams](https://github.com/TheCoberto/teams)). Keep `scripts/teams.js` the same in both, and install one or the other, not both.
 - **Transfer Player:** `/ev:transfer <players> <serverIp> <serverPort>` sends players to another server. Only operators can use it, from in-game chat. Any player can be sent.
 - **Slots:** a **Slot Machine** block (in the creative inventory under Items). Use it to open the Mystical Slots menu and bet from your `Money` score: Low Risk (100) or High Roller (10,000). The `slots_low_risk_bet` and `slots_high_roller_bet` functions still work on their own, e.g. from a command block. This is also available on its own as the Slot Machine pack ([slot-machine](https://github.com/TheCoberto/slot-machine)). Keep the slot machine files (`blocks/slot_machine.json`, `scripts/slot_machine.js`, the `slots_*` functions and the textures) the same in both. Install one or the other, not both.
 - **Mob Money:** players earn `Money` (the same score the slot machine uses) for killing mobs. Off by default. Operator commands:
