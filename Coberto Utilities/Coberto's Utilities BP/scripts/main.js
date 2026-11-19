@@ -13,6 +13,7 @@ import "./teams.js";
 import "./gamemode.js";
 import "./crates.js";
 import "./activity_rewards.js";
+import "./classes.js";
 
 // ---------- Creeper anti-grief ----------
 // World setting: true = creepers break blocks like vanilla. Off by default,
