@@ -20,6 +20,12 @@
   - `/ev:mobmoneynotify chat|actionbar|both|none` chooses how players are told: "You got 25 Money." in chat, "+25 Money" above the hotbar (default), both or neither.
 
   Kills with arrows and tridents count. Settings are saved in the world.
+- **Activity Rewards and AFK:** players earn `Money` for every so many minutes they're active. Anyone who doesn't move, look around, chat or use anything for a while is marked AFK: they get the `afk` tag, a big "You are AFK!" title on screen, and their reward timer pauses until they come back. Rewards are off by default; AFK detection is on. Operator commands:
+  - `/ev:activity true|false` turns rewards on or off. With no value it shows the current settings.
+  - `/ev:activityreward <amount> <minutes>` sets the reward (default 100 Money every 10 minutes).
+  - `/ev:activitymessage "<message>"` sets the chat message. `{amount}`, `{player}` and `{minutes}` are filled in, and `&` color codes work (like `&a`). `reset` goes back to "You have been awarded 100 Money for being active!".
+  - `/ev:activitysound <sound>` sets the sound played with the message (default `random.levelup`), or `none`.
+  - `/ev:afk true|false` turns AFK detection on or off. `/ev:afktime <seconds>` sets how long before someone is AFK (default 300).
 - **Gamemode shortcuts:** operators can use `/gms`, `/gmc`, `/gma` and `/gmsp` (Survival, Creative, Adventure, Spectator) instead of `/gamemode <mode> @s`. Add players to change someone else, like `/gmc @a`. Their full names are `/ev:gms` and so on; the short form works when no other add-on uses the same name.
 - **Loot crates:** Crate, Spooky Crate and Holiday Crate blocks (in the creative inventory under Items) to hide around the map for events. Using one pops out random loot (diamonds, emeralds, gold, golden carrots, totems, shulker boxes and, very rarely, an Elytra or mace parts; Spooky Crates add pumpkins and jack o'lanterns, Holiday Crates cookies and snowballs) and the crate disappears. Breaking it gives nothing. Operators use `/ev:crates` to change each crate: add or remove items, set their weight (how often they come up, with the chance shown) and amounts, set how many items a crate gives, or reset to the defaults. Settings are saved in the world.
 
