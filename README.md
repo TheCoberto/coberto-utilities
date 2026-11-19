@@ -20,6 +20,7 @@
   - `/ev:mobmoneynotify chat|actionbar|both|none` chooses how players are told: "You got 25 Money." in chat, "+25 Money" above the hotbar (default), both or neither.
 
   Kills with arrows and tridents count. Settings are saved in the world.
+- **Gamemode shortcuts:** operators can use `/gms`, `/gmc`, `/gma` and `/gmsp` (Survival, Creative, Adventure, Spectator) instead of `/gamemode <mode> @s`. Add players to change someone else, like `/gmc @a`. Their full names are `/ev:gms` and so on; the short form works when no other add-on uses the same name.
 
 Requires the **Beta APIs** experiment, because the scripts use beta versions of `@minecraft/server`, `@minecraft/server-ui` and `@minecraft/server-admin`.
 
