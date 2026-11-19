@@ -3,6 +3,14 @@
 - Players who stop moving are marked AFK with a big "You are AFK!" title and the afk tag, and their reward timer pauses
 - Operators can set the reward amount, how often it pays, the chat message, the sound and the AFK time
 
+1.5.0
+- New Crate, Spooky Crate and Holiday Crate blocks to hide around your world for events. Open one for random loot: diamonds, emeralds, gold, golden carrots, totems, shulker boxes, and rarely an Elytra or mace parts
+- Spooky Crates also drop pumpkins and jack o'lanterns; Holiday Crates drop cookies and snowballs
+- Operators can change what each crate drops and how often with /ev:crates
+
+1.4.0
+- New /gms, /gmc, /gma and /gmsp shortcuts for /gamemode (operators only). Leave out players to change yourself, or add some like /gmc @a
+
 1.3.0
 - Teams are now set up in game: /ev:teamcreate, /ev:teamdelete, /ev:teamjoin, /ev:teamleave and /ev:teams. No more built-in team names
 - New /ev:civilian to make players civilians (no PvP either way)
