@@ -1,3 +1,6 @@
+1.9.0
+- The Music Selector can now play your own songs from a custom songs folder.
+
 1.8.0
 - New Music Selector block: pay Money to queue music discs that play nearby like a jukebox, with a Now Playing label above it
 - Each selector has its own queue; players wait 2:30 between songs
