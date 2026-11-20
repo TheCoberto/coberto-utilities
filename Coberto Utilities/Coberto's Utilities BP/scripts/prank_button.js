@@ -21,6 +21,9 @@ const DEFAULTS = {
 	announce: true, // tell everyone nearby who pressed it
 	anvilHeight: 25, // blocks above them the anvil shower drops from
 	anvilsKill: true, // anvils kill even through full netherite with Protection
+	chickenCount: 12, // killer chickens in the swarm
+	chickenSeconds: 20, // how long the swarm chases them
+	peck: "medium", // how hard killer chickens peck (see PECKS)
 	launchHeight: 30, // blocks the launch pranks send them up
 	slowFallSeconds: 30, // slow falling after the slow-fall launch
 };
@@ -96,6 +99,96 @@ function squashWhenHit(player, landTicks) {
 		} catch {}
 	}, 1);
 }
+
+// ---------- Killer chickens ----------
+
+const KILLER_CHICKEN = "coberto:killer_chicken";
+const CHICKEN_TARGET = "coberto_chicken_target"; // killer chickens only chase players with this tag
+const PECKS = [
+	{ id: "light", name: "Light (1 heart)" },
+	{ id: "medium", name: "Medium (2 hearts)" },
+	{ id: "brutal", name: "Brutal (4 hearts)" },
+	{ id: "deadly", name: "Deadly (8 hearts)" },
+];
+const CHICKEN_SOUNDS = ["mob.chicken.say", "mob.chicken.hurt", "mob.chicken.plop"];
+const swarmsChasing = new Map(); // player id -> number of swarms after them
+
+// A ring of killer chickens that chase and peck the player, clucking like
+// crazy and hopping around, then vanish in a puff of smoke.
+function chickenSwarm(player, setup) {
+	const { dimension } = player;
+	const chickens = [];
+	for (let i = 0; i < setup.chickenCount; i++) {
+		const angle = (i / setup.chickenCount) * Math.PI * 2;
+		const spot = {
+			x: player.location.x + Math.cos(angle) * 3,
+			y: player.location.y + 0.5,
+			z: player.location.z + Math.sin(angle) * 3,
+		};
+		try {
+			const chicken = dimension.spawnEntity(KILLER_CHICKEN, spot);
+			chicken.triggerEvent(`coberto:peck_${setup.peck}`);
+			chickens.push(chicken);
+		} catch {}
+	}
+	if (!chickens.length) return;
+
+	player.addTag(CHICKEN_TARGET);
+	swarmsChasing.set(player.id, (swarmsChasing.get(player.id) ?? 0) + 1);
+	player.playSound("mob.chicken.hurt", { pitch: 0.5, volume: 2 });
+	player.onScreenDisplay.setTitle("§c§lBAWK", { fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 10 });
+
+	const endTick = system.currentTick + setup.chickenSeconds * 20;
+	const id = system.runInterval(() => {
+		const victimGone = !player.isValid || (player.getComponent("minecraft:health")?.currentValue ?? 0) <= 0;
+		if (system.currentTick >= endTick || victimGone || !chickens.some((c) => c.isValid)) {
+			system.clearRun(id);
+			for (const chicken of chickens) {
+				if (!chicken.isValid) continue;
+				try {
+					chicken.dimension.spawnParticle("minecraft:large_explosion", chicken.location);
+				} catch {}
+				try {
+					chicken.dimension.playSound("mob.chicken.plop", chicken.location);
+					chicken.remove();
+				} catch {}
+			}
+			stopChasing(player);
+			return;
+		}
+		// Chaos: random clucks and squawks at random pitches, and random hops.
+		for (const chicken of chickens) {
+			if (!chicken.isValid) continue;
+			try {
+				if (Math.random() < 0.5) {
+					const sound = CHICKEN_SOUNDS[Math.floor(Math.random() * CHICKEN_SOUNDS.length)];
+					chicken.dimension.playSound(sound, chicken.location, { pitch: 0.8 + Math.random() * 0.9, volume: 1.2 });
+				}
+				if (Math.random() < 0.15) {
+					chicken.applyImpulse({ x: (Math.random() - 0.5) * 0.4, y: 0.35 + Math.random() * 0.25, z: (Math.random() - 0.5) * 0.4 });
+				}
+			} catch {}
+		}
+	}, 5);
+}
+
+function stopChasing(player) {
+	const left = (swarmsChasing.get(player.id) ?? 1) - 1;
+	if (left > 0) return swarmsChasing.set(player.id, left);
+	swarmsChasing.delete(player.id);
+	try {
+		if (player.isValid) player.removeTag(CHICKEN_TARGET);
+	} catch {}
+}
+
+// A player who left mid-swarm keeps the tag; clear it when they come back.
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+	if (initialSpawn && !swarmsChasing.has(player.id)) {
+		try {
+			player.removeTag(CHICKEN_TARGET);
+		} catch {}
+	}
+});
 
 // Holds the player on the spot for this many ticks, so they can't walk or jump away.
 function freeze(player, ticks) {
@@ -207,20 +300,9 @@ const PRANKS = [
 	},
 	{
 		id: "chickens",
-		name: "Chicken swarm",
-		run(player) {
-			for (let i = 0; i < 12; i++) {
-				const angle = (i / 12) * Math.PI * 2;
-				const spot = {
-					x: player.location.x + Math.cos(angle) * 1.5,
-					y: player.location.y + 1,
-					z: player.location.z + Math.sin(angle) * 1.5,
-				};
-				try {
-					player.dimension.spawnEntity("minecraft:chicken", spot);
-				} catch {}
-			}
-			player.playSound("mob.chicken.say");
+		name: "Killer chicken swarm",
+		run(player, setup) {
+			chickenSwarm(player, setup);
 		},
 	},
 	{
@@ -421,11 +503,16 @@ async function openSetup(player, dimension, where) {
 			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce })
 			.slider("Anvil drop height in blocks (anvil shower; damage stops rising past 40)", 5, 100, { valueStep: 1, defaultValue: setup.anvilHeight })
 			.toggle("Anvils always kill, even through netherite armor", { defaultValue: setup.anvilsKill })
+			.slider("Killer chickens in the swarm", 3, 30, { valueStep: 1, defaultValue: setup.chickenCount })
+			.slider("Seconds the chickens chase them", 5, 60, { valueStep: 5, defaultValue: setup.chickenSeconds })
+			.dropdown("Chicken peck damage (before armor)", PECKS.map((p) => p.name), {
+				defaultValueIndex: Math.max(0, PECKS.findIndex((p) => p.id === setup.peck)),
+			})
 			.slider("Launch height in blocks (launch pranks, 300+ is space)", 10, 500, { valueStep: 10, defaultValue: setup.launchHeight })
 			.slider("Seconds of slow falling (slow-fall launch, about 1 second per 2 blocks)", 5, 300, { valueStep: 5, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, anvilsKill, launchHeight, slowFallSeconds] = response.formValues;
+		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, anvilsKill, chickenCount, chickenSeconds, peckIndex, launchHeight, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
 		Object.assign(setup, {
 			message: text.slice(0, 80),
@@ -435,6 +522,9 @@ async function openSetup(player, dimension, where) {
 			announce,
 			anvilHeight,
 			anvilsKill,
+			chickenCount,
+			chickenSeconds,
+			peck: PECKS[peckIndex].id,
 			launchHeight,
 			slowFallSeconds,
 		});

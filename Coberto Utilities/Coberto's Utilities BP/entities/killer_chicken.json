@@ -1,0 +1,65 @@
+{
+	// Killer Chicken: spawned by the Prank Button's chicken swarm (scripts/prank_button.js).
+	// Looks like a chicken, but chases and pecks players tagged coberto_chicken_target.
+	// The script removes them when the swarm ends; the timer is a fallback.
+	"format_version": "1.21.90",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "coberto:killer_chicken",
+			"is_spawnable": false,
+			"is_summonable": true
+		},
+		"component_groups": {
+			"coberto:peck_light": { "minecraft:attack": { "damage": 2 } },
+			"coberto:peck_medium": { "minecraft:attack": { "damage": 4 } },
+			"coberto:peck_brutal": { "minecraft:attack": { "damage": 8 } },
+			"coberto:peck_deadly": { "minecraft:attack": { "damage": 16 } },
+			"coberto:poof": { "minecraft:instant_despawn": {} }
+		},
+		"components": {
+			"minecraft:type_family": { "family": [ "chicken", "mob", "coberto_killer_chicken" ] },
+			"minecraft:health": { "value": 4, "max": 4 },
+			"minecraft:attack": { "damage": 4 },
+			"minecraft:collision_box": { "width": 0.4, "height": 0.7 },
+			"minecraft:movement": { "value": 0.38 },
+			"minecraft:movement.basic": {},
+			"minecraft:navigation.walk": { "can_path_over_water": true, "avoid_damage_blocks": true },
+			"minecraft:jump.static": {},
+			"minecraft:can_climb": {},
+			"minecraft:physics": {},
+			"minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+			"minecraft:damage_sensor": { "triggers": [ { "cause": "fall", "deals_damage": "no" } ] },
+			"minecraft:loot": { "table": "loot_tables/empty.json" },
+			"minecraft:behavior.float": { "priority": 0 },
+			"minecraft:behavior.melee_attack": { "priority": 1, "speed_multiplier": 1.5, "track_target": true, "reach_multiplier": 1.5 },
+			"minecraft:behavior.nearest_attackable_target": {
+				"priority": 1,
+				"must_see": false,
+				"reselect_targets": true,
+				"within_radius": 48,
+				"entity_types": [
+					{
+						"filters": {
+							"all_of": [
+								{ "test": "is_family", "subject": "other", "value": "player" },
+								{ "test": "has_tag", "subject": "other", "value": "coberto_chicken_target" }
+							]
+						},
+						"max_dist": 48
+					}
+				]
+			},
+			"minecraft:behavior.random_stroll": { "priority": 6, "speed_multiplier": 1.2 },
+			"minecraft:behavior.look_at_player": { "priority": 7, "look_distance": 8 },
+			"minecraft:timer": { "time": 120, "looping": false, "time_down_event": { "event": "coberto:poof" } },
+			"minecraft:conditional_bandwidth_optimization": {}
+		},
+		"events": {
+			"coberto:peck_light": { "add": { "component_groups": [ "coberto:peck_light" ] } },
+			"coberto:peck_medium": { "add": { "component_groups": [ "coberto:peck_medium" ] } },
+			"coberto:peck_brutal": { "add": { "component_groups": [ "coberto:peck_brutal" ] } },
+			"coberto:peck_deadly": { "add": { "component_groups": [ "coberto:peck_deadly" ] } },
+			"coberto:poof": { "add": { "component_groups": [ "coberto:poof" ] } }
+		}
+	}
+}
