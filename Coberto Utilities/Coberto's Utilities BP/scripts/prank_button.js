@@ -19,6 +19,8 @@ const DEFAULTS = {
 	cooldown: 5, // seconds before the button works again
 	ownerSafe: true, // the owner can press it without getting pranked
 	announce: true, // tell everyone nearby who pressed it
+	launchPower: 4, // how hard the launch pranks throw them up
+	slowFallSeconds: 10, // slow falling after the slow-fall launch
 };
 
 // ---------- Pranks ----------
@@ -34,6 +36,31 @@ function placeIfAir(dimension, location, type) {
 		}
 	} catch {}
 	return false;
+}
+
+const ANVIL_SECONDS = 30; // anvils from the anvil shower disappear after this
+const ANVILS = new Set(["minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"]);
+
+// Removes anvils around where the shower landed: 3x3 around the spot, from 16
+// blocks below it (they may have fallen into a hole) to 8 above (still in the air).
+function clearAnvils(dimension, base) {
+	for (let dx = -1; dx <= 1; dx++) {
+		for (let dz = -1; dz <= 1; dz++) {
+			for (let dy = -16; dy <= 8; dy++) {
+				try {
+					const block = dimension.getBlock({ x: base.x + dx, y: base.y + dy, z: base.z + dz });
+					if (block && ANVILS.has(block.typeId)) block.setType("minecraft:air");
+				} catch {
+					// Unloaded or out of the world.
+				}
+			}
+		}
+	}
+}
+
+function launch(player, setup) {
+	player.applyKnockback({ x: 0, z: 0 }, setup.launchPower);
+	player.playSound("firework.launch");
 }
 
 const PRANKS = [
@@ -56,18 +83,25 @@ const PRANKS = [
 				}
 			}
 			player.playSound("random.anvil_land");
+			system.runTimeout(() => clearAnvils(dimension, base), ANVIL_SECONDS * 20);
 		},
 	},
 	{
 		id: "launch",
-		name: "Launch into the sky",
-		run(player) {
-			player.applyKnockback({ x: 0, z: 0 }, 4);
-			player.playSound("firework.launch");
+		name: "Launch into the sky (slow fall)",
+		run(player, setup) {
+			launch(player, setup);
 			// Slow falling on the way down so the landing doesn't kill them.
 			system.runTimeout(() => {
-				if (player.isValid) player.addEffect("slow_falling", 200, { showParticles: false });
+				if (player.isValid) player.addEffect("slow_falling", setup.slowFallSeconds * 20, { showParticles: false });
 			}, 25);
+		},
+	},
+	{
+		id: "launch_fall",
+		name: "Launch into the sky (no slow fall)",
+		run(player, setup) {
+			launch(player, setup);
 		},
 	},
 	{
@@ -276,7 +310,7 @@ function press(player, dimension, where) {
 
 	const prank = setup.prank === "random" ? PRANKS[Math.floor(Math.random() * PRANKS.length)] : PRANK[setup.prank] ?? PRANKS[0];
 	try {
-		prank.run(player);
+		prank.run(player, setup);
 	} catch (e) {
 		console.warn(`[Prank] ${e}`);
 	}
@@ -300,12 +334,22 @@ async function openSetup(player, dimension, where) {
 			.dropdown("What happens to whoever pushes it", CHOICES.map((c) => c.name), { defaultValueIndex: current })
 			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
 			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
-			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce });
+			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce })
+			.slider("Launch height (launch pranks)", 1, 10, { valueStep: 1, defaultValue: setup.launchPower })
+			.slider("Seconds of slow falling (slow-fall launch)", 1, 60, { valueStep: 1, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce] = response.formValues;
+		const [message, prankIndex, cooldown, ownerSafe, announce, launchPower, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
-		Object.assign(setup, { message: text.slice(0, 80), prank: CHOICES[prankIndex].id, cooldown, ownerSafe, announce });
+		Object.assign(setup, {
+			message: text.slice(0, 80),
+			prank: CHOICES[prankIndex].id,
+			cooldown,
+			ownerSafe,
+			announce,
+			launchPower,
+			slowFallSeconds,
+		});
 		if (!setup.ownerId) Object.assign(setup, { owner: player.name, ownerId: player.id });
 		saveSetup(dimension, where, setup);
 		setLabel(dimension, where, setup.message);
