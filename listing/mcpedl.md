@@ -16,7 +16,7 @@ Running a server or Realm means juggling a pile of separate add-ons. Coberto's U
 ## Description
 **World Cleanup**
 
-Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic timer, and choose exactly what gets removed: hostile mobs, animals, dropped items, projectiles, boats, minecarts or mobs from other add-ons. Named, tamed, leashed and ridden mobs are never removed.
+Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic timer, and choose exactly what gets removed: any vanilla mob, dropped items, projectiles, boats, minecarts or mobs from other add-ons. View the full list of what the last cleanup removed, and optionally let cleaned-up mobs drop their items. Named, tamed, leashed and ridden mobs are never removed.
 
 **Economy**
 - **Mob Money**: players earn Money for kills, with bigger rewards for bosses (up to 1,000 for the Ender Dragon). Choose which mobs pay and how much. Off by default; turn on with `/ev:mobmoney true`.
@@ -53,7 +53,13 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 - **Gamemode shortcuts**: `/gms`, `/gmc`, `/gma` and `/gmsp`, with an optional player target.
 - **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server.
 
-## Latest changes (1.13.0)
+## Latest changes (1.14.0)
+- World Cleanup: every vanilla mob can now be cleaned up, including the newest ones (new mobs start off)
+- World Cleanup: fixed the evoker and zombie villager switches not removing anything
+- World Cleanup: View last cleanup shows everything the last cleanup removed, who ran it and when
+- World Cleanup: new Mobs drop loot switch (off by default)
+
+1.13.0
 - Prank Button: new option to hide the floating sign
 
 1.12.0
