@@ -19,8 +19,8 @@ const DEFAULTS = {
 	cooldown: 5, // seconds before the button works again
 	ownerSafe: true, // the owner can press it without getting pranked
 	announce: true, // tell everyone nearby who pressed it
-	launchPower: 4, // how hard the launch pranks throw them up
-	slowFallSeconds: 10, // slow falling after the slow-fall launch
+	launchHeight: 30, // blocks the launch pranks send them up
+	slowFallSeconds: 30, // slow falling after the slow-fall launch
 };
 
 // ---------- Pranks ----------
@@ -58,9 +58,25 @@ function clearAnvils(dimension, base) {
 	}
 }
 
-function launch(player, setup) {
-	player.applyKnockback({ x: 0, z: 0 }, setup.launchPower);
+// Rockets them straight up until they've climbed setup.launchHeight blocks,
+// then calls atTop. One push can't go very high, so it pushes every tick.
+function launch(player, setup, atTop) {
+	const target = player.location.y + setup.launchHeight;
+	const maxTicks = 20 * 30; // give up after 30 seconds (hit a ceiling, etc.)
+	let ticks = 0;
 	player.playSound("firework.launch");
+	const id = system.runInterval(() => {
+		ticks++;
+		if (!player.isValid || player.location.y >= target || ticks > maxTicks) {
+			system.clearRun(id);
+			if (player.isValid) atTop?.();
+			return;
+		}
+		try {
+			player.applyKnockback({ x: 0, z: 0 }, 2.5);
+			if (ticks % 10 === 0) player.dimension.spawnParticle("minecraft:basic_flame_particle", player.location);
+		} catch {}
+	}, 1);
 }
 
 const PRANKS = [
@@ -90,11 +106,8 @@ const PRANKS = [
 		id: "launch",
 		name: "Launch into the sky (slow fall)",
 		run(player, setup) {
-			launch(player, setup);
-			// Slow falling on the way down so the landing doesn't kill them.
-			system.runTimeout(() => {
-				if (player.isValid) player.addEffect("slow_falling", setup.slowFallSeconds * 20, { showParticles: false });
-			}, 25);
+			// Slow falling from the top so the landing doesn't kill them.
+			launch(player, setup, () => player.addEffect("slow_falling", setup.slowFallSeconds * 20, { showParticles: false }));
 		},
 	},
 	{
@@ -335,11 +348,11 @@ async function openSetup(player, dimension, where) {
 			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
 			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
 			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce })
-			.slider("Launch height (launch pranks)", 1, 10, { valueStep: 1, defaultValue: setup.launchPower })
-			.slider("Seconds of slow falling (slow-fall launch)", 1, 60, { valueStep: 1, defaultValue: setup.slowFallSeconds });
+			.slider("Launch height in blocks (launch pranks, 300+ is space)", 10, 500, { valueStep: 10, defaultValue: setup.launchHeight })
+			.slider("Seconds of slow falling (slow-fall launch, about 1 second per 2 blocks)", 5, 300, { valueStep: 5, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce, launchPower, slowFallSeconds] = response.formValues;
+		const [message, prankIndex, cooldown, ownerSafe, announce, launchHeight, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
 		Object.assign(setup, {
 			message: text.slice(0, 80),
@@ -347,7 +360,7 @@ async function openSetup(player, dimension, where) {
 			cooldown,
 			ownerSafe,
 			announce,
-			launchPower,
+			launchHeight,
 			slowFallSeconds,
 		});
 		if (!setup.ownerId) Object.assign(setup, { owner: player.name, ownerId: player.id });
