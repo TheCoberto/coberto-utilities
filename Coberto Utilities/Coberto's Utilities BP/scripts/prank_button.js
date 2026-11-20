@@ -4,7 +4,7 @@ import { ModalFormData } from "@minecraft/server-ui";
 // Prank Button block (coberto:prank_button). A floating sign above it shows a
 // message like "Don't Push This Button". Whoever presses it gets pranked.
 // The player who placed it (or an operator) sneaks and uses it to change the
-// message, the prank and the cooldown. Each button's setup is saved in the world.
+// message (or hide the sign), the prank and the cooldown. Each button's setup is saved in the world.
 
 const BUTTON = "coberto:prank_button";
 const LABEL = "coberto:prank_label";
@@ -15,6 +15,7 @@ const DEFAULTS = {
 	owner: "",
 	ownerId: "",
 	message: "Don't Push This Button",
+	showSign: true, // show the floating sign above the button
 	prank: "anvils",
 	cooldown: 5, // seconds before the button works again
 	ownerSafe: true, // the owner can press it without getting pranked
@@ -400,6 +401,12 @@ function removeLabel(dimension, location) {
 	}
 }
 
+// Shows the sign with the button's message, or removes it when the sign is turned off.
+function updateLabel(dimension, location, setup) {
+	if (setup.showSign) setLabel(dimension, location, setup.message);
+	else removeLabel(dimension, location);
+}
+
 function setLabel(dimension, location, message) {
 	const [label] = dimension.getEntities({ type: LABEL, location: labelSpot(location), maxDistance: 0.6 });
 	const text = `§c§l${message}`;
@@ -497,6 +504,7 @@ async function openSetup(player, dimension, where) {
 		const form = new ModalFormData()
 			.title("§cPrank Button")
 			.textField("Message on the sign", "Don't Push This Button", { defaultValue: setup.message })
+			.toggle("Show the floating sign", { defaultValue: setup.showSign })
 			.dropdown("What happens to whoever pushes it", CHOICES.map((c) => c.name), { defaultValueIndex: current })
 			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
 			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
@@ -512,10 +520,11 @@ async function openSetup(player, dimension, where) {
 			.slider("Seconds of slow falling (slow-fall launch, about 1 second per 2 blocks)", 5, 300, { valueStep: 5, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, anvilsKill, chickenCount, chickenSeconds, peckIndex, launchHeight, slowFallSeconds] = response.formValues;
+		const [message, showSign, prankIndex, cooldown, ownerSafe, announce, anvilHeight, anvilsKill, chickenCount, chickenSeconds, peckIndex, launchHeight, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
 		Object.assign(setup, {
 			message: text.slice(0, 80),
+			showSign,
 			prank: CHOICES[prankIndex].id,
 			cooldown,
 			ownerSafe,
@@ -530,7 +539,7 @@ async function openSetup(player, dimension, where) {
 		});
 		if (!setup.ownerId) Object.assign(setup, { owner: player.name, ownerId: player.id });
 		saveSetup(dimension, where, setup);
-		setLabel(dimension, where, setup.message);
+		updateLabel(dimension, where, setup);
 		player.sendMessage(`${PREFIX} Saved: ${CHOICES[prankIndex].name}.`);
 	} catch (e) {
 		console.warn(`[Prank] ${e}`);
