@@ -1,3 +1,6 @@
+1.13.0
+- Prank Button: new option to hide the floating sign
+
 1.12.0
 - New cleanup menu: operators run /thecoberto:cleanup to clean up now or choose what gets cleaned up
 - Set up an automatic cleanup every so many minutes or hours, with an optional warning
