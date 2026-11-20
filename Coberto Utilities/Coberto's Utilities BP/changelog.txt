@@ -1,3 +1,9 @@
+1.14.0
+- Every vanilla mob can now be cleaned up, including the newest ones (new mobs start off)
+- Fixed the evoker and zombie villager switches not removing anything
+- View last cleanup shows everything the last cleanup removed, who ran it and when
+- New Mobs drop loot switch (off by default)
+
 1.13.0
 - Prank Button: new option to hide the floating sign
 
