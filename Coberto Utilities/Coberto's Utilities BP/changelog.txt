@@ -1,3 +1,6 @@
+1.14.1
+- New pack icon for both the behavior and resource packs
+
 1.14.0
 - Every vanilla mob can now be cleaned up, including the newest ones (new mobs start off)
 - Fixed the evoker and zombie villager switches not removing anything
