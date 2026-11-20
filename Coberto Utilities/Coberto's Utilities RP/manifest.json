@@ -4,7 +4,7 @@
     "description": "Numerous functions and utility features for your world.",
     "name": "Coberto's Utilities",
     "uuid": "d2aec6cb-f598-4099-8288-50a6659bcd38",
-    "version": [ 1, 10, 3 ],
+    "version": [ 1, 11, 0 ],
     "min_engine_version": [ 1, 26, 60 ]
   },
   "modules": [

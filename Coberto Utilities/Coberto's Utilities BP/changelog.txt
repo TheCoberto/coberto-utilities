@@ -1,3 +1,8 @@
+1.11.0
+- The Prank Button's chicken swarm is now a Killer Chicken swarm: they chase and peck whoever pushed the button, and can kill them
+- Killer Chickens cluck and hop around like crazy, then vanish in a puff of smoke
+- Set how many chickens, how long they chase and how hard they peck in the button's menu
+
 1.10.3
 - New Anvils always kill option for the Prank Button: the anvil shower kills even through full netherite armor
 - Anvils can drop from up to 100 blocks high
