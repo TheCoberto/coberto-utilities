@@ -17,38 +17,55 @@ import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft
 
 // --- What can be cleaned up ------------------------------------------------------
 
-// The second value is the default. The defaults match what /function cleanup
-// removed before 1.1.0.
+// The second value is the default: the common hostile mobs and loose items are on;
+// bosses, neutral mobs, animals, villagers and golems start off.
+// Unknown IDs are skipped, so a mob that a Minecraft version doesn't have is harmless.
 const GROUPS = [
   {
     title: "Hostile mobs",
     types: [
       ["zombie", true], ["zombie_villager", false], ["husk", true], ["drowned", true],
-      ["skeleton", true], ["stray", true], ["bogged", false], ["wither_skeleton", true],
-      ["creeper", true], ["spider", true], ["cave_spider", true], ["enderman", true],
-      ["endermite", false], ["silverfish", true], ["slime", true], ["magma_cube", false],
-      ["witch", true], ["pillager", true], ["vindicator", false], ["evoker", false],
-      ["ravager", false], ["vex", false], ["phantom", false], ["blaze", false],
-      ["ghast", false], ["guardian", false], ["hoglin", false], ["zoglin", false],
-      ["piglin_brute", false], ["breeze", false],
+      ["skeleton", true], ["stray", true], ["bogged", false], ["parched", true],
+      ["wither_skeleton", true], ["creeper", true], ["spider", true], ["cave_spider", true],
+      ["enderman", true], ["endermite", false], ["silverfish", true], ["slime", true],
+      ["magma_cube", false], ["witch", true], ["pillager", true], ["vindicator", false],
+      ["evoker", false], ["ravager", false], ["vex", false], ["phantom", false],
+      ["blaze", false], ["ghast", false], ["guardian", false], ["elder_guardian", false],
+      ["shulker", false], ["hoglin", false], ["zoglin", false], ["piglin", false],
+      ["piglin_brute", false], ["zombified_piglin", false], ["breeze", false], ["creaking", false],
+      ["camel_husk", false], ["zombie_nautilus", false], ["warden", false], ["wither", false],
     ],
   },
   {
-    title: "Animals and villagers",
+    title: "Animals",
     types: [
-      ["cow", false], ["sheep", false], ["pig", false], ["chicken", false],
-      ["rabbit", false], ["goat", false], ["horse", false], ["donkey", false],
-      ["llama", false], ["fox", false], ["bat", false], ["squid", false],
-      ["glow_squid", false], ["cod", false], ["salmon", false], ["tropicalfish", false],
-      ["pufferfish", false], ["villager_v2", false], ["wandering_trader", false],
-      ["iron_golem", false], ["snow_golem", false],
+      ["cow", false], ["mooshroom", false], ["sheep", false], ["pig", false],
+      ["chicken", false], ["rabbit", false], ["goat", false], ["horse", false],
+      ["donkey", false], ["mule", false], ["skeleton_horse", false], ["zombie_horse", false],
+      ["llama", false], ["trader_llama", false], ["camel", false], ["fox", false],
+      ["wolf", false], ["cat", false], ["ocelot", false], ["parrot", false],
+      ["panda", false], ["polar_bear", false], ["bee", false], ["bat", false],
+      ["frog", false], ["tadpole", false], ["axolotl", false], ["turtle", false],
+      ["armadillo", false], ["sniffer", false], ["strider", false], ["happy_ghast", false],
+      ["dolphin", false], ["nautilus", false], ["squid", false], ["glow_squid", false],
+      ["cod", false], ["salmon", false], ["tropicalfish", false], ["pufferfish", false],
+    ],
+  },
+  {
+    title: "Villagers and golems",
+    types: [
+      ["villager_v2", false], ["wandering_trader", false], ["allay", false],
+      ["iron_golem", false], ["snow_golem", false], ["copper_golem", false],
     ],
   },
   {
     title: "Dropped items and projectiles",
+    noLoot: true, // always just removed, even with "Mobs drop loot" on
     types: [
       ["item", true], ["xp_orb", true], ["arrow", true], ["thrown_trident", false],
-      ["falling_block", false], ["snowball", false], ["egg", false],
+      ["falling_block", false], ["snowball", false], ["egg", false], ["potion", false],
+      ["fireball", false], ["wind_charge", false], ["shulker_bullet", false],
+      ["fishing_hook", false],
     ],
   },
   {
@@ -60,6 +77,18 @@ const GROUPS = [
   },
 ];
 
+// Settings whose Minecraft entity IDs differ from the setting name, or that cover
+// more than one ID. Anything not listed here is minecraft:<setting name>.
+const IDS = {
+  evoker: ["evocation_illager"],
+  zombie_villager: ["zombie_villager", "zombie_villager_v2"],
+  zombified_piglin: ["zombie_pigman"],
+  villager_v2: ["villager_v2", "villager"],
+  potion: ["splash_potion", "lingering_potion"],
+  fireball: ["fireball", "small_fireball"],
+  wind_charge: ["wind_charge_projectile", "breeze_wind_charge_projectile"],
+};
+
 const NAMES = {
   item: "Dropped items",
   xp_orb: "XP orbs",
@@ -67,6 +96,10 @@ const NAMES = {
   falling_block: "Falling sand and gravel",
   villager_v2: "Villagers",
   tropicalfish: "Tropical fish",
+  potion: "Thrown potions",
+  fireball: "Fireballs",
+  wind_charge: "Wind charges",
+  fishing_hook: "Fishing bobbers",
   tnt_minecart: "Minecarts with TNT",
   chest_minecart: "Minecarts with chests",
   hopper_minecart: "Minecarts with hoppers",
@@ -79,6 +112,12 @@ const KEY_TYPES = "thecoberto:cleanup_types"; // JSON { "zombie": true, ... }
 const KEY_CUSTOM = "thecoberto:cleanup_custom"; // JSON [ "mod:mob", ... ]
 const KEY_TIMER = "thecoberto:cleanup_timer"; // JSON { on, minutes, warnSeconds }
 const KEY_LEFT = "thecoberto:cleanup_seconds_left";
+const KEY_LAST = "thecoberto:cleanup_last"; // JSON { by, at, total, counts: [[name, n], ...] }
+const KEY_DROPS = "thecoberto:cleanup_drops"; // true: mobs are killed and drop loot (no XP: that needs a player kill)
+
+function dropsLoot() {
+  return world.getDynamicProperty(KEY_DROPS) === true;
+}
 
 const WARNINGS = [0, 10, 30, 60, 120]; // seconds of warning before a timed cleanup
 const UNITS = [
@@ -96,16 +135,19 @@ function readJson(key, fallback) {
   }
 }
 
+// What's turned on: [{ name, ids: ["minecraft:..."] }].
 function enabledTypes() {
   const saved = readJson(KEY_TYPES, {});
-  const ids = [];
+  const kinds = [];
   for (const group of GROUPS) {
-    for (const [id, on] of group.types) {
-      if (saved[id] ?? on) ids.push(`minecraft:${id}`);
+    for (const [key, on] of group.types) {
+      if (!(saved[key] ?? on)) continue;
+      const ids = (IDS[key] ?? [key]).map((id) => `minecraft:${id}`);
+      kinds.push({ name: nameOf(key), ids, canDrop: !group.noLoot });
     }
   }
-  for (const id of readJson(KEY_CUSTOM, [])) ids.push(id);
-  return ids;
+  for (const id of readJson(KEY_CUSTOM, [])) kinds.push({ name: nameOf(id), ids: [id], canDrop: true });
+  return kinds;
 }
 
 function nameOf(id) {
@@ -129,10 +171,12 @@ function isProtected(entity) {
   return false;
 }
 
-function runCleanup(reason) {
+// reason starts the chat message; by says who or what ran it, for the report.
+function runCleanup(reason, by) {
   const counts = new Map();
   let total = 0;
   const types = enabledTypes();
+  const dropLoot = dropsLoot();
   for (const dimensionId of DIMENSIONS) {
     let dimension;
     try {
@@ -140,39 +184,48 @@ function runCleanup(reason) {
     } catch {
       continue;
     }
-    for (const type of types) {
-      let entities;
-      try {
-        entities = dimension.getEntities({ type });
-      } catch {
-        continue; // Unknown type, like a mob from an add-on that isn't installed.
-      }
-      for (const entity of entities) {
-        if (isProtected(entity)) continue;
+    for (const { name, ids, canDrop } of types) {
+      for (const type of ids) {
+        let entities;
         try {
-          entity.remove(); // remove, not kill, so nothing drops
-          counts.set(type, (counts.get(type) ?? 0) + 1);
-          total++;
-        } catch {}
+          entities = dimension.getEntities({ type });
+        } catch {
+          continue; // Unknown type, like a mob from an add-on that isn't installed.
+        }
+        for (const entity of entities) {
+          if (isProtected(entity)) continue;
+          try {
+            // Removing drops nothing. With loot on, mobs are killed instead (kill()
+            // is false when something stops the death, so fall back to removing).
+            if (!(dropLoot && canDrop && entity.getComponent("minecraft:health") && entity.kill())) {
+              entity.remove();
+            }
+            counts.set(name, (counts.get(name) ?? 0) + 1);
+            total++;
+          } catch {}
+        }
       }
     }
   }
 
-  const top = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([type, n]) => `${n} ${nameOf(type)}`);
-  const more = counts.size > 5 ? ", ..." : "";
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const top = sorted.slice(0, 5).map(([name, n]) => `${n} ${name}`);
+  const more = sorted.length > 5 ? ", ...§r\n§7Open /thecoberto:cleanup to see everything." : "";
   world.sendMessage(
     total === 0
       ? `${PREFIX}§e${reason}: nothing to clean up.`
       : `${PREFIX}§e${reason}: removed ${total} (${top.join(", ")}${more}).`
   );
+  const report = { by, at: Date.now(), total, counts: sorted };
+  try {
+    world.setDynamicProperty(KEY_LAST, JSON.stringify(report));
+  } catch {}
   for (const player of world.getPlayers()) {
     try {
       player.playSound("random.toast");
     } catch {}
   }
+  return report;
 }
 
 // --- Timer ---------------------------------------------------------------------
@@ -209,7 +262,7 @@ system.runInterval(() => {
     world.sendMessage(`${PREFIX}§eCleaning up in ${secondsLeft} seconds. Pick up anything you want to keep!`);
   }
   if (secondsLeft <= 0) {
-    runCleanup("Automatic cleanup");
+    runCleanup("Automatic cleanup", "The automatic cleanup timer");
     secondsLeft = t.minutes * 60;
   }
   if (secondsLeft % 15 === 0) world.setDynamicProperty(KEY_LEFT, secondsLeft);
@@ -234,7 +287,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       const player = origin.sourceEntity;
       if (origin.sourceType !== CustomCommandSource.Entity || !(player instanceof Player)) {
         // From a command block or the server console: just clean up.
-        system.run(() => runCleanup("Cleanup"));
+        system.run(() => runCleanup("Cleanup", "A command block or the server console"));
         return { status: CustomCommandStatus.Success, message: "Cleaning up." };
       }
       // Forms can't be opened from inside a command, so open it next tick.
@@ -246,7 +299,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 
 // /function cleanup runs this.
 system.afterEvents.scriptEventReceive.subscribe(({ id }) => {
-  if (id === "thecoberto:cleanup") runCleanup("Cleanup");
+  if (id === "thecoberto:cleanup") runCleanup("Cleanup", "/function cleanup");
 });
 
 // --- Menus -------------------------------------------------------------------------
@@ -277,13 +330,55 @@ async function mainMenu(player) {
       )
       .button("Clean up now")
       .button(timerLabel)
-      .button("What gets cleaned up"),
+      .button("What gets cleaned up")
+      .button("Last cleanup"),
     player
   );
   if (!response) return;
-  if (response.selection === 0) return runCleanup(`${player.name} ran a cleanup`);
+  if (response.selection === 0) return reportForm(player, runCleanup(`${player.name} ran a cleanup`, player.name));
   if (response.selection === 1) return t.on ? timerMenu(player) : timerForm(player);
   if (response.selection === 2) return typesMenu(player);
+  if (response.selection === 3) return reportForm(player, readJson(KEY_LAST, undefined));
+}
+
+function plural(n, word) {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+// "8 seconds ago", "3 minutes ago", "1 hour 20 minutes ago", "2 days ago".
+function describeAgo(at) {
+  const seconds = Math.max(0, Math.floor((Date.now() - Number(at)) / 1000));
+  if (!Number.isFinite(seconds)) return "a while ago";
+  if (seconds < 1) return "less than a second ago";
+  if (seconds < 60) return `${plural(seconds, "second")} ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${plural(minutes, "minute")} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) {
+    const rest = minutes % 60;
+    return `${plural(hours, "hour")}${rest ? ` ${plural(rest, "minute")}` : ""} ago`;
+  }
+  return `${plural(Math.floor(hours / 24), "day")} ago`;
+}
+
+// Everything the last cleanup removed, since the chat message only fits the top 5.
+async function reportForm(player, report) {
+  let body;
+  if (!report || !Array.isArray(report.counts)) {
+    body = "No cleanup has run in this world yet.";
+  } else {
+    const header =
+      `§7Run by:§r ${report.by ?? "Unknown"}\n` +
+      `§7When:§r ${describeAgo(report.at)}\n` +
+      `§7Removed:§r ${plural(report.total, "thing")}`;
+    const lines = report.counts.map(([name, n]) => `§l${n}§r  ${name}`).join("\n");
+    body = report.total === 0 ? `${header}\n\nThere was nothing to clean up.` : `${header}\n\n${lines}`;
+  }
+  const response = await show(
+    new ActionFormData().title("Last Cleanup").body(body).button("Back"),
+    player
+  );
+  if (response) return mainMenu(player);
 }
 
 async function timerMenu(player) {
@@ -343,11 +438,22 @@ async function timerForm(player, error = "") {
 async function typesMenu(player) {
   const form = new ActionFormData().title("What Gets Cleaned Up");
   for (const group of GROUPS) form.button(group.title);
-  form.button("Mobs from other add-ons").button("Back");
+  form
+    .button("Mobs from other add-ons")
+    .button(dropsLoot() ? "Mobs drop loot: §2On§r\nKilled, so they drop their items (no XP)" : "Mobs drop loot: §4Off§r\nRemoved without dropping anything")
+    .button("Back");
   const response = await show(form, player);
   if (!response) return;
   if (response.selection < GROUPS.length) return groupForm(player, GROUPS[response.selection]);
   if (response.selection === GROUPS.length) return customForm(player);
+  if (response.selection === GROUPS.length + 1) {
+    const on = !dropsLoot();
+    world.setDynamicProperty(KEY_DROPS, on);
+    player.sendMessage(
+      `${PREFIX}§e${on ? "Cleaned-up mobs now drop their items (but no XP)." : "Cleaned-up mobs no longer drop anything."}`
+    );
+    return typesMenu(player);
+  }
   return mainMenu(player);
 }
 
