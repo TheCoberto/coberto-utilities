@@ -38,7 +38,7 @@ A jukebox block for spawn. Players pay Money to queue a music disc, with a float
 
 **Prank Button**
 
-A big red button under a "Don't Push This Button" sign. Whoever pushes it gets pranked: an anvil shower, a launch into the sky (or space), lightning, a cobweb trap, a swarm of killer chickens, fake TNT, a random teleport, a scrambled hotbar, spooky darkness, or a random pick. The owner chooses the prank, message and cooldown.
+A big red button under a "Don't Push This Button" sign. Whoever pushes it gets pranked: an anvil shower, a launch into the sky (or space), lightning, a cobweb trap, a swarm of killer chickens, fake TNT, a random teleport, a scrambled hotbar, spooky darkness, or a random pick. The owner chooses the prank, message and cooldown, and can hide the sign.
 
 **Adventure Zones**
 
@@ -53,7 +53,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 - **Gamemode shortcuts**: `/gms`, `/gmc`, `/gma` and `/gmsp`, with an optional player target.
 - **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server.
 
-## Latest changes (1.12.0)
+## Latest changes (1.13.0)
+- Prank Button: new option to hide the floating sign
+
+1.12.0
 - New cleanup menu: operators run /thecoberto:cleanup to clean up now or choose what gets cleaned up
 - Set up an automatic cleanup every so many minutes or hours, with an optional warning
 - Choose hostile mobs, animals, dropped items, projectiles, boats, minecarts and mobs from other add-ons
