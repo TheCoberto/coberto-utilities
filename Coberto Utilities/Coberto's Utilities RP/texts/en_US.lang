@@ -4,3 +4,5 @@ tile.coberto:spooky_crate.name=Spooky Crate
 tile.coberto:holiday_crate.name=Holiday Crate
 tile.coberto:music_selector.name=Music Selector
 entity.coberto:music_label.name=Music Selector
+tile.coberto:prank_button.name=Prank Button
+entity.coberto:prank_label.name=Prank Button

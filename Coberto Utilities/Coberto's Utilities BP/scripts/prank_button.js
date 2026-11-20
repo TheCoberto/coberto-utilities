@@ -1,0 +1,318 @@
+import { system, world, PlayerPermissionLevel } from "@minecraft/server";
+import { ModalFormData } from "@minecraft/server-ui";
+
+// Prank Button block (coberto:prank_button). A floating sign above it shows a
+// message like "Don't Push This Button". Whoever presses it gets pranked.
+// The player who placed it (or an operator) sneaks and uses it to change the
+// message, the prank and the cooldown. Each button's setup is saved in the world.
+
+const BUTTON = "coberto:prank_button";
+const LABEL = "coberto:prank_label";
+const KEY_PREFIX = "thecoberto:prank:";
+const PREFIX = "§cPrank:§r";
+
+const DEFAULTS = {
+	owner: "",
+	ownerId: "",
+	message: "Don't Push This Button",
+	prank: "anvils",
+	cooldown: 5, // seconds before the button works again
+	ownerSafe: true, // the owner can press it without getting pranked
+	announce: true, // tell everyone nearby who pressed it
+};
+
+// ---------- Pranks ----------
+
+const isAir = (block) => block?.isAir ?? false;
+
+function placeIfAir(dimension, location, type) {
+	try {
+		const block = dimension.getBlock(location);
+		if (isAir(block)) {
+			block.setType(type);
+			return true;
+		}
+	} catch {}
+	return false;
+}
+
+const PRANKS = [
+	{
+		id: "anvils",
+		name: "Anvil shower",
+		run(player) {
+			// A 3x3 of anvils as high above them as the ceiling allows (up to 8 blocks).
+			const { dimension } = player;
+			const base = { x: Math.floor(player.location.x), y: Math.floor(player.location.y), z: Math.floor(player.location.z) };
+			for (let dx = -1; dx <= 1; dx++) {
+				for (let dz = -1; dz <= 1; dz++) {
+					let top = -1;
+					for (let dy = 2; dy <= 8; dy++) {
+						const block = dimension.getBlock({ x: base.x + dx, y: base.y + dy, z: base.z + dz });
+						if (!isAir(block)) break;
+						top = dy;
+					}
+					if (top >= 3) placeIfAir(dimension, { x: base.x + dx, y: base.y + top, z: base.z + dz }, "minecraft:anvil");
+				}
+			}
+			player.playSound("random.anvil_land");
+		},
+	},
+	{
+		id: "launch",
+		name: "Launch into the sky",
+		run(player) {
+			player.applyKnockback({ x: 0, z: 0 }, 4);
+			player.playSound("firework.launch");
+			// Slow falling on the way down so the landing doesn't kill them.
+			system.runTimeout(() => {
+				if (player.isValid) player.addEffect("slow_falling", 200, { showParticles: false });
+			}, 25);
+		},
+	},
+	{
+		id: "lightning",
+		name: "Lightning strike",
+		run(player) {
+			player.dimension.spawnEntity("minecraft:lightning_bolt", player.location);
+		},
+	},
+	{
+		id: "cobweb",
+		name: "Cobweb trap",
+		run(player) {
+			const { x, y, z } = player.location;
+			const feet = { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) };
+			for (const dy of [0, 1]) placeIfAir(player.dimension, { ...feet, y: feet.y + dy }, "minecraft:web");
+			player.addEffect("slowness", 100, { amplifier: 2, showParticles: false });
+		},
+	},
+	{
+		id: "chickens",
+		name: "Chicken swarm",
+		run(player) {
+			for (let i = 0; i < 12; i++) {
+				const angle = (i / 12) * Math.PI * 2;
+				const spot = {
+					x: player.location.x + Math.cos(angle) * 1.5,
+					y: player.location.y + 1,
+					z: player.location.z + Math.sin(angle) * 1.5,
+				};
+				try {
+					player.dimension.spawnEntity("minecraft:chicken", spot);
+				} catch {}
+			}
+			player.playSound("mob.chicken.say");
+		},
+	},
+	{
+		id: "fake_tnt",
+		name: "Fake TNT (harmless)",
+		run(player) {
+			player.playSound("random.fuse");
+			player.onScreenDisplay.setTitle("§c§l!!!", { fadeInDuration: 0, stayDuration: 40, fadeOutDuration: 10, subtitle: "§7RUN" });
+			system.runTimeout(() => {
+				if (!player.isValid) return;
+				player.playSound("random.explode");
+				try {
+					player.runCommand("camerashake add @s 1 1 positional");
+				} catch {}
+				player.onScreenDisplay.setTitle("§aJust kidding", { fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 10 });
+			}, 60);
+		},
+	},
+	{
+		id: "teleport",
+		name: "Teleport somewhere nearby",
+		run(player) {
+			for (let tries = 0; tries < 10; tries++) {
+				const angle = Math.random() * Math.PI * 2;
+				const distance = 15 + Math.random() * 15;
+				const x = Math.floor(player.location.x + Math.cos(angle) * distance);
+				const z = Math.floor(player.location.z + Math.sin(angle) * distance);
+				let top;
+				try {
+					top = player.dimension.getTopmostBlock({ x, z });
+				} catch {}
+				if (!top || top.isLiquid) continue;
+				player.teleport({ x: x + 0.5, y: top.y + 1, z: z + 0.5 });
+				player.playSound("mob.endermen.portal");
+				return;
+			}
+		},
+	},
+	{
+		id: "hotbar",
+		name: "Scramble their hotbar",
+		run(player) {
+			const container = player.getComponent("minecraft:inventory")?.container;
+			if (!container) return;
+			const items = [];
+			for (let i = 0; i < 9; i++) items.push(container.getItem(i));
+			for (let i = items.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[items[i], items[j]] = [items[j], items[i]];
+			}
+			items.forEach((item, i) => container.setItem(i, item));
+			player.playSound("random.pop");
+		},
+	},
+	{
+		id: "spooky",
+		name: "Spooky darkness",
+		run(player) {
+			player.addEffect("darkness", 160, { showParticles: false });
+			player.addEffect("nausea", 160, { showParticles: false });
+			player.playSound("mob.ghast.scream");
+		},
+	},
+];
+const PRANK = Object.fromEntries(PRANKS.map((p) => [p.id, p]));
+const CHOICES = [...PRANKS.map((p) => ({ id: p.id, name: p.name })), { id: "random", name: "Random prank" }];
+
+// ---------- Saved setups ----------
+
+const keyOf = (dimension, { x, y, z }) => `${KEY_PREFIX}${dimension.id}:${x},${y},${z}`;
+
+function getSetup(dimension, location) {
+	try {
+		const raw = world.getDynamicProperty(keyOf(dimension, location));
+		if (typeof raw === "string") return { ...DEFAULTS, ...JSON.parse(raw) };
+	} catch {}
+	return { ...DEFAULTS };
+}
+
+function saveSetup(dimension, location, setup) {
+	world.setDynamicProperty(keyOf(dimension, location), JSON.stringify(setup));
+}
+
+function forgetSetup(dimension, location) {
+	world.setDynamicProperty(keyOf(dimension, location), undefined);
+}
+
+// ---------- Label ----------
+
+const labelSpot = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.9, z: z + 0.5 });
+
+function removeLabel(dimension, location) {
+	for (const label of dimension.getEntities({ type: LABEL, location: labelSpot(location), maxDistance: 0.6 })) {
+		label.remove();
+	}
+}
+
+function setLabel(dimension, location, message) {
+	const [label] = dimension.getEntities({ type: LABEL, location: labelSpot(location), maxDistance: 0.6 });
+	const text = `§c§l${message}`;
+	if (label) label.nameTag = text;
+	else dimension.spawnEntity(LABEL, labelSpot(location)).nameTag = text;
+}
+
+// ---------- Block ----------
+
+const isOperator = (player) => {
+	try {
+		return player.playerPermissionLevel === PlayerPermissionLevel.Operator;
+	} catch {
+		return false;
+	}
+};
+
+const placedBy = new Map(); // "dim:x,y,z" -> player, between beforeOnPlayerPlace and onPlace
+const lastPress = new Map(); // "dim:x,y,z" -> tick it was last pressed
+const playersInMenu = new Set();
+
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+	blockComponentRegistry.registerCustomComponent(BUTTON, {
+		beforeOnPlayerPlace: ({ block, dimension, player }) => {
+			if (player) placedBy.set(keyOf(dimension, block), player);
+		},
+		onPlace: ({ block, dimension }) => {
+			const where = { x: block.x, y: block.y, z: block.z };
+			system.run(() => {
+				const key = keyOf(dimension, where);
+				const owner = placedBy.get(key);
+				placedBy.delete(key);
+				const setup = { ...DEFAULTS, owner: owner?.name ?? "", ownerId: owner?.id ?? "" };
+				saveSetup(dimension, where, setup);
+				removeLabel(dimension, where);
+				setLabel(dimension, where, setup.message);
+				owner?.sendMessage(`${PREFIX} Sneak and use your Prank Button to set the message and the prank.`);
+			});
+		},
+		onPlayerBreak: ({ block, dimension }) => {
+			const where = { x: block.x, y: block.y, z: block.z };
+			system.run(() => {
+				forgetSetup(dimension, where);
+				removeLabel(dimension, where);
+			});
+		},
+		onPlayerInteract: ({ block, player }) => {
+			if (!player) return;
+			const where = { x: block.x, y: block.y, z: block.z };
+			const dimension = block.dimension;
+			system.run(() => press(player, dimension, where));
+		},
+	});
+});
+
+function press(player, dimension, where) {
+	const setup = getSetup(dimension, where);
+	const isOwner = setup.ownerId === player.id;
+	if (player.isSneaking && (isOwner || isOperator(player) || !setup.ownerId)) {
+		openSetup(player, dimension, where);
+		return;
+	}
+
+	dimension.playSound("random.click", { x: where.x + 0.5, y: where.y + 0.5, z: where.z + 0.5 });
+	if (isOwner && setup.ownerSafe) {
+		player.sendMessage(`${PREFIX} It's your button, so nothing happens. Sneak and use it to change it.`);
+		return;
+	}
+
+	const key = keyOf(dimension, where);
+	const last = lastPress.get(key);
+	if (last !== undefined && system.currentTick - last < setup.cooldown * 20) return;
+	lastPress.set(key, system.currentTick);
+
+	const prank = setup.prank === "random" ? PRANKS[Math.floor(Math.random() * PRANKS.length)] : PRANK[setup.prank] ?? PRANKS[0];
+	try {
+		prank.run(player);
+	} catch (e) {
+		console.warn(`[Prank] ${e}`);
+	}
+	if (setup.announce) {
+		const center = { x: where.x + 0.5, y: where.y + 0.5, z: where.z + 0.5 };
+		for (const p of dimension.getPlayers({ location: center, maxDistance: 64 })) {
+			p.sendMessage(`${PREFIX} §e${player.name}§r pushed the button.`);
+		}
+	}
+}
+
+async function openSetup(player, dimension, where) {
+	if (playersInMenu.has(player.id)) return;
+	playersInMenu.add(player.id);
+	try {
+		const setup = getSetup(dimension, where);
+		const current = Math.max(0, CHOICES.findIndex((c) => c.id === setup.prank));
+		const form = new ModalFormData()
+			.title("§cPrank Button")
+			.textField("Message on the sign", "Don't Push This Button", { defaultValue: setup.message })
+			.dropdown("What happens to whoever pushes it", CHOICES.map((c) => c.name), { defaultValueIndex: current })
+			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
+			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
+			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce });
+		const response = await form.show(player);
+		if (response.canceled || !player.isValid) return;
+		const [message, prankIndex, cooldown, ownerSafe, announce] = response.formValues;
+		const text = String(message).trim() || DEFAULTS.message;
+		Object.assign(setup, { message: text.slice(0, 80), prank: CHOICES[prankIndex].id, cooldown, ownerSafe, announce });
+		if (!setup.ownerId) Object.assign(setup, { owner: player.name, ownerId: player.id });
+		saveSetup(dimension, where, setup);
+		setLabel(dimension, where, setup.message);
+		player.sendMessage(`${PREFIX} Saved: ${CHOICES[prankIndex].name}.`);
+	} catch (e) {
+		console.warn(`[Prank] ${e}`);
+	} finally {
+		playersInMenu.delete(player.id);
+	}
+}

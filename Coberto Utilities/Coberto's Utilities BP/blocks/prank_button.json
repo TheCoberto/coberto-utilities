@@ -1,0 +1,24 @@
+{
+	// Prank Button: a big red button with a floating sign above it. Whoever presses it
+	// gets pranked (scripts/prank_button.js). The owner sneaks and uses it to set it up.
+	"format_version": "1.21.90",
+	"minecraft:block": {
+		"description": {
+			"identifier": "coberto:prank_button",
+			"menu_category": { "category": "items" }
+		},
+		"components": {
+			"coberto:prank_button": {},
+			"minecraft:geometry": "geometry.coberto_prank_button",
+			"minecraft:material_instances": {
+				"*": { "texture": "stone", "render_method": "opaque" },
+				"cap": { "texture": "redstone_block", "render_method": "opaque" }
+			},
+			"minecraft:collision_box": { "origin": [ -5, 0, -5 ], "size": [ 10, 5, 10 ] },
+			"minecraft:selection_box": { "origin": [ -5, 0, -5 ], "size": [ 10, 5, 10 ] },
+			"minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },
+			"minecraft:destructible_by_explosion": false,
+			"minecraft:map_color": "#B02E26"
+		}
+	}
+}
