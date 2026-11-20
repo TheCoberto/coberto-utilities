@@ -2,7 +2,7 @@
 
 **Coberto's Utilities** is a Minecraft Bedrock add-on that bundles several world utilities into one pack:
 
-- **World Cleanup** (`/function cleanup`): clears hostile mobs, arrows, XP orbs and dropped items to reduce lag. This is also available on its own as the World Cleanup pack ([world-cleanup](https://github.com/TheCoberto/world-cleanup)). Keep the two `cleanup.mcfunction` files the same.
+- **World Cleanup** (`/thecoberto:cleanup`, operators): a menu to clean up now, choose which mobs, items, projectiles and vehicles get removed, and set up an automatic cleanup timer. Named, tamed, leashed and ridden mobs are never removed. `/function cleanup` runs a cleanup with the saved settings. This is also available on its own as the World Cleanup pack ([world-cleanup](https://github.com/TheCoberto/world-cleanup)); use one or the other, not both. Keep `scripts/cleanup.js` and `cleanup.mcfunction` the same as world-cleanup's.
 - **Creeper anti-grief:** creeper explosions still hurt players and mobs but don't break blocks. Operators can change this with `/ev:creepergriefing true` (creepers break blocks) or `false`. Run it with no value to see the current setting.
 - **Teams:** blocks player-vs-player damage between teammates, for civilians (`Civilian` tag) and inside adventure zones (`inside_adventure_zone` tag, given by command blocks). Only PvP is blocked; arrows, tridents and tamed pets count as their player. Teams are set up in game and saved in the world. Operator commands:
   - `/ev:teamcreate <team>` and `/ev:teamdelete <team>` create and delete teams.
