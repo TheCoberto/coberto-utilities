@@ -1,3 +1,8 @@
+1.10.2
+- The Prank Button's anvil shower now drops from up to 40 blocks high, so it really hurts
+- Players are held in place until the anvils land
+- Set the anvil drop height in the button's menu
+
 1.10.1
 - Anvils from the Prank Button's anvil shower disappear after 30 seconds
 - The sky launch now comes in two versions, with or without slow falling, and can send players up to 500 blocks high, into space
