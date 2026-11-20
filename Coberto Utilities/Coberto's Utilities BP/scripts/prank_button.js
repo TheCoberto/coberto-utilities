@@ -19,6 +19,7 @@ const DEFAULTS = {
 	cooldown: 5, // seconds before the button works again
 	ownerSafe: true, // the owner can press it without getting pranked
 	announce: true, // tell everyone nearby who pressed it
+	anvilHeight: 25, // blocks above them the anvil shower drops from
 	launchHeight: 30, // blocks the launch pranks send them up
 	slowFallSeconds: 30, // slow falling after the slow-fall launch
 };
@@ -42,11 +43,11 @@ const ANVIL_SECONDS = 30; // anvils from the anvil shower disappear after this
 const ANVILS = new Set(["minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"]);
 
 // Removes anvils around where the shower landed: 3x3 around the spot, from 16
-// blocks below it (they may have fallen into a hole) to 8 above (still in the air).
-function clearAnvils(dimension, base) {
+// blocks below it (they may have fallen into a hole) up to where they were dropped.
+function clearAnvils(dimension, base, height) {
 	for (let dx = -1; dx <= 1; dx++) {
 		for (let dz = -1; dz <= 1; dz++) {
-			for (let dy = -16; dy <= 8; dy++) {
+			for (let dy = -16; dy <= height; dy++) {
 				try {
 					const block = dimension.getBlock({ x: base.x + dx, y: base.y + dy, z: base.z + dz });
 					if (block && ANVILS.has(block.typeId)) block.setType("minecraft:air");
@@ -56,6 +57,26 @@ function clearAnvils(dimension, base) {
 			}
 		}
 	}
+}
+
+// Holds the player on the spot for this many ticks, so they can't walk or jump away.
+function freeze(player, ticks) {
+	const spot = { ...player.location };
+	const rotation = player.getRotation();
+	let left = ticks;
+	const id = system.runInterval(() => {
+		if (!player.isValid || --left < 0) {
+			system.clearRun(id);
+			return;
+		}
+		const { x, y, z } = player.location;
+		// Only correct sideways moves and jumps; let them sink if something pushes them down.
+		if (Math.abs(x - spot.x) > 0.05 || Math.abs(z - spot.z) > 0.05 || y > spot.y + 0.05) {
+			try {
+				player.teleport({ x: spot.x, y: Math.min(y, spot.y), z: spot.z }, { rotation: player.getRotation() ?? rotation });
+			} catch {}
+		}
+	}, 1);
 }
 
 // Rockets them straight up until they've climbed setup.launchHeight blocks,
@@ -83,23 +104,31 @@ const PRANKS = [
 	{
 		id: "anvils",
 		name: "Anvil shower",
-		run(player) {
-			// A 3x3 of anvils as high above them as the ceiling allows (up to 8 blocks).
+		run(player, setup) {
+			// A 3x3 of anvils as high above them as the ceiling allows (up to
+			// setup.anvilHeight blocks). Anvils hurt more the farther they fall.
 			const { dimension } = player;
 			const base = { x: Math.floor(player.location.x), y: Math.floor(player.location.y), z: Math.floor(player.location.z) };
+			let highest = 0;
 			for (let dx = -1; dx <= 1; dx++) {
 				for (let dz = -1; dz <= 1; dz++) {
 					let top = -1;
-					for (let dy = 2; dy <= 8; dy++) {
-						const block = dimension.getBlock({ x: base.x + dx, y: base.y + dy, z: base.z + dz });
+					for (let dy = 2; dy <= setup.anvilHeight; dy++) {
+						let block;
+						try {
+							block = dimension.getBlock({ x: base.x + dx, y: base.y + dy, z: base.z + dz });
+						} catch {}
 						if (!isAir(block)) break;
 						top = dy;
 					}
-					if (top >= 3) placeIfAir(dimension, { x: base.x + dx, y: base.y + top, z: base.z + dz }, "minecraft:anvil");
+					if (top >= 3 && placeIfAir(dimension, { x: base.x + dx, y: base.y + top, z: base.z + dz }, "minecraft:anvil")) {
+						highest = Math.max(highest, top);
+					}
 				}
 			}
 			player.playSound("random.anvil_land");
-			system.runTimeout(() => clearAnvils(dimension, base), ANVIL_SECONDS * 20);
+			freeze(player, 20 + highest * 2); // hold them still until the anvils land
+			system.runTimeout(() => clearAnvils(dimension, base, highest), ANVIL_SECONDS * 20);
 		},
 	},
 	{
@@ -348,11 +377,12 @@ async function openSetup(player, dimension, where) {
 			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
 			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
 			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce })
+			.slider("Anvil drop height in blocks (anvil shower, higher hurts more)", 5, 40, { valueStep: 1, defaultValue: setup.anvilHeight })
 			.slider("Launch height in blocks (launch pranks, 300+ is space)", 10, 500, { valueStep: 10, defaultValue: setup.launchHeight })
 			.slider("Seconds of slow falling (slow-fall launch, about 1 second per 2 blocks)", 5, 300, { valueStep: 5, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce, launchHeight, slowFallSeconds] = response.formValues;
+		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, launchHeight, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
 		Object.assign(setup, {
 			message: text.slice(0, 80),
@@ -360,6 +390,7 @@ async function openSetup(player, dimension, where) {
 			cooldown,
 			ownerSafe,
 			announce,
+			anvilHeight,
 			launchHeight,
 			slowFallSeconds,
 		});
