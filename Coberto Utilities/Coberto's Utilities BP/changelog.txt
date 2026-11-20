@@ -1,3 +1,8 @@
+1.10.1
+- Anvils from the Prank Button's anvil shower disappear after 30 seconds
+- The sky launch now comes in two versions, with or without slow falling, and can send players up to 500 blocks high, into space
+- Set the launch height and how long slow falling lasts in the button's menu
+
 1.10.0
 - New Prank Button block: a big red button with a floating Don't Push This Button sign
 - Whoever pushes it gets pranked: anvil shower, sky launch, lightning, cobweb trap, chicken swarm, fake TNT, teleport, hotbar scramble, spooky darkness or a random one
