@@ -20,6 +20,7 @@ const DEFAULTS = {
 	ownerSafe: true, // the owner can press it without getting pranked
 	announce: true, // tell everyone nearby who pressed it
 	anvilHeight: 25, // blocks above them the anvil shower drops from
+	anvilsKill: true, // anvils kill even through full netherite with Protection
 	launchHeight: 30, // blocks the launch pranks send them up
 	slowFallSeconds: 30, // slow falling after the slow-fall launch
 };
@@ -57,6 +58,43 @@ function clearAnvils(dimension, base, height) {
 			}
 		}
 	}
+}
+
+// Ticks a falling block takes to fall this many blocks (Minecraft's falling
+// block physics: speeds up by 0.04 a tick, with 2% drag).
+function fallTicks(blocks) {
+	let fallen = 0;
+	let speed = 0;
+	let ticks = 0;
+	while (fallen < blocks && ticks < 2000) {
+		speed = (speed + 0.04) * 0.98;
+		fallen += speed;
+		ticks++;
+	}
+	return ticks;
+}
+
+// "Anvils always kill": when an anvil reaches their head, or when it should have
+// by now, deal anvil damage big enough to get through full netherite with
+// Protection IV (armor and enchantments together block at most about 96%).
+function squashWhenHit(player, landTicks) {
+	let ticks = 0;
+	const id = system.runInterval(() => {
+		ticks++;
+		if (!player.isValid) return system.clearRun(id);
+		let hit = ticks >= landTicks;
+		if (!hit) {
+			try {
+				const head = { x: player.location.x, y: player.location.y + 1.8, z: player.location.z };
+				hit = player.dimension.getEntities({ type: "minecraft:falling_block", location: head, maxDistance: 1.5 }).length > 0;
+			} catch {}
+		}
+		if (!hit) return;
+		system.clearRun(id);
+		try {
+			player.applyDamage(5000, { cause: "anvil" });
+		} catch {}
+	}, 1);
 }
 
 // Holds the player on the spot for this many ticks, so they can't walk or jump away.
@@ -127,7 +165,11 @@ const PRANKS = [
 				}
 			}
 			player.playSound("random.anvil_land");
-			freeze(player, 20 + highest * 2); // hold them still until the anvils land
+			if (!highest) return; // a ceiling right above them: no room for anvils
+			// Hold them still until the anvils reach their head (about 2 blocks up).
+			const landTicks = fallTicks(highest - 2);
+			freeze(player, landTicks + 10);
+			if (setup.anvilsKill) squashWhenHit(player, landTicks);
 			system.runTimeout(() => clearAnvils(dimension, base, highest), ANVIL_SECONDS * 20);
 		},
 	},
@@ -377,12 +419,13 @@ async function openSetup(player, dimension, where) {
 			.slider("Seconds before it works again", 0, 60, { valueStep: 1, defaultValue: setup.cooldown })
 			.toggle("I'm safe from my own button", { defaultValue: setup.ownerSafe })
 			.toggle("Tell everyone who pushed it", { defaultValue: setup.announce })
-			.slider("Anvil drop height in blocks (anvil shower, higher hurts more)", 5, 40, { valueStep: 1, defaultValue: setup.anvilHeight })
+			.slider("Anvil drop height in blocks (anvil shower; damage stops rising past 40)", 5, 100, { valueStep: 1, defaultValue: setup.anvilHeight })
+			.toggle("Anvils always kill, even through netherite armor", { defaultValue: setup.anvilsKill })
 			.slider("Launch height in blocks (launch pranks, 300+ is space)", 10, 500, { valueStep: 10, defaultValue: setup.launchHeight })
 			.slider("Seconds of slow falling (slow-fall launch, about 1 second per 2 blocks)", 5, 300, { valueStep: 5, defaultValue: setup.slowFallSeconds });
 		const response = await form.show(player);
 		if (response.canceled || !player.isValid) return;
-		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, launchHeight, slowFallSeconds] = response.formValues;
+		const [message, prankIndex, cooldown, ownerSafe, announce, anvilHeight, anvilsKill, launchHeight, slowFallSeconds] = response.formValues;
 		const text = String(message).trim() || DEFAULTS.message;
 		Object.assign(setup, {
 			message: text.slice(0, 80),
@@ -391,6 +434,7 @@ async function openSetup(player, dimension, where) {
 			ownerSafe,
 			announce,
 			anvilHeight,
+			anvilsKill,
 			launchHeight,
 			slowFallSeconds,
 		});
