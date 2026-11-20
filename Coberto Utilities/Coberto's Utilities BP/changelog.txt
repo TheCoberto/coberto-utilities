@@ -1,3 +1,8 @@
+1.10.3
+- New Anvils always kill option for the Prank Button: the anvil shower kills even through full netherite armor
+- Anvils can drop from up to 100 blocks high
+- Players are held in place until the anvils land, however high they drop from
+
 1.10.2
 - The Prank Button's anvil shower now drops from up to 40 blocks high, so it really hurts
 - Players are held in place until the anvils land
