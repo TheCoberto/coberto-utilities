@@ -1,3 +1,8 @@
+1.10.0
+- New Prank Button block: a big red button with a floating Don't Push This Button sign
+- Whoever pushes it gets pranked: anvil shower, sky launch, lightning, cobweb trap, chicken swarm, fake TNT, teleport, hotbar scramble, spooky darkness or a random one
+- Sneak and use your button to change its message, prank and cooldown
+
 1.9.0
 - The Music Selector can now play your own songs from a custom songs folder.
 
