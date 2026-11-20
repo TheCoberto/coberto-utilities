@@ -1,3 +1,6 @@
+1.14.2
+- The cleanup report and chat message now use proper plurals (like 4 Creepers)
+
 1.14.1
 - New pack icon for both the behavior and resource packs
 
