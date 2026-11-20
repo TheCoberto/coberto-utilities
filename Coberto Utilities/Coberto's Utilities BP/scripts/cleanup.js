@@ -106,6 +106,51 @@ const NAMES = {
   command_block_minecart: "Minecarts with command blocks",
 };
 
+// How the cleanup report counts things: "1 Zombie", "4 Zombies". Settings named in
+// NAMES are already plural, so they get a singular here; everything else gets an
+// -s plural unless it's listed in PLURALS.
+const SINGULARS = {
+  item: "Dropped item",
+  xp_orb: "XP orb",
+  thrown_trident: "Thrown trident",
+  falling_block: "Falling block",
+  villager_v2: "Villager",
+  potion: "Thrown potion",
+  fireball: "Fireball",
+  wind_charge: "Wind charge",
+  fishing_hook: "Fishing bobber",
+  tnt_minecart: "Minecart with TNT",
+  chest_minecart: "Minecart with a chest",
+  hopper_minecart: "Minecart with a hopper",
+  command_block_minecart: "Minecart with a command block",
+};
+const PLURALS = {
+  sheep: "Sheep",
+  cod: "Cod",
+  salmon: "Salmon",
+  pufferfish: "Pufferfish",
+  silverfish: "Silverfish",
+  squid: "Squid",
+  glow_squid: "Glow squid",
+  drowned: "Drowned",
+  bogged: "Bogged",
+  parched: "Parched",
+  wolf: "Wolves",
+  fox: "Foxes",
+  witch: "Witches",
+  vex: "Vexes",
+};
+
+// [singular, plural] for the report.
+function countNames(key) {
+  const short = key.replace(/^minecraft:/, "");
+  const name = nameOf(key);
+  if (SINGULARS[short]) return [SINGULARS[short], name];
+  if (NAMES[short]) return [name, name]; // "Tropical fish"
+  if (PLURALS[short]) return [name, PLURALS[short]];
+  return [name, /(s|x|ch|sh)$/.test(name) ? `${name}es` : `${name}s`];
+}
+
 const DIMENSIONS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 
 const KEY_TYPES = "thecoberto:cleanup_types"; // JSON { "zombie": true, ... }
@@ -135,7 +180,7 @@ function readJson(key, fallback) {
   }
 }
 
-// What's turned on: [{ name, ids: ["minecraft:..."] }].
+// What's turned on: [{ names: [singular, plural], ids: ["minecraft:..."], canDrop }].
 function enabledTypes() {
   const saved = readJson(KEY_TYPES, {});
   const kinds = [];
@@ -143,10 +188,10 @@ function enabledTypes() {
     for (const [key, on] of group.types) {
       if (!(saved[key] ?? on)) continue;
       const ids = (IDS[key] ?? [key]).map((id) => `minecraft:${id}`);
-      kinds.push({ name: nameOf(key), ids, canDrop: !group.noLoot });
+      kinds.push({ names: countNames(key), ids, canDrop: !group.noLoot });
     }
   }
-  for (const id of readJson(KEY_CUSTOM, [])) kinds.push({ name: nameOf(id), ids: [id], canDrop: true });
+  for (const id of readJson(KEY_CUSTOM, [])) kinds.push({ names: countNames(id), ids: [id], canDrop: true });
   return kinds;
 }
 
@@ -184,7 +229,8 @@ function runCleanup(reason, by) {
     } catch {
       continue;
     }
-    for (const { name, ids, canDrop } of types) {
+    for (const kind of types) {
+      const { ids, canDrop } = kind;
       for (const type of ids) {
         let entities;
         try {
@@ -200,7 +246,7 @@ function runCleanup(reason, by) {
             if (!(dropLoot && canDrop && entity.getComponent("minecraft:health") && entity.kill())) {
               entity.remove();
             }
-            counts.set(name, (counts.get(name) ?? 0) + 1);
+            counts.set(kind, (counts.get(kind) ?? 0) + 1);
             total++;
           } catch {}
         }
@@ -208,7 +254,9 @@ function runCleanup(reason, by) {
     }
   }
 
-  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const sorted = [...counts.entries()]
+    .map(([kind, n]) => [kind.names[n === 1 ? 0 : 1], n])
+    .sort((a, b) => b[1] - a[1]);
   const top = sorted.slice(0, 5).map(([name, n]) => `${n} ${name}`);
   const more = sorted.length > 5 ? ", ...§r\n§7Open /thecoberto:cleanup to see everything." : "";
   world.sendMessage(
