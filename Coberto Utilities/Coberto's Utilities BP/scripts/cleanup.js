@@ -331,7 +331,7 @@ async function mainMenu(player) {
       .button("Clean up now")
       .button(timerLabel)
       .button("What gets cleaned up")
-      .button("Last cleanup"),
+      .button("View last cleanup"),
     player
   );
   if (!response) return;
@@ -440,7 +440,7 @@ async function typesMenu(player) {
   for (const group of GROUPS) form.button(group.title);
   form
     .button("Mobs from other add-ons")
-    .button(dropsLoot() ? "Mobs drop loot: §2On§r\nKilled: drops items, no XP" : "Mobs drop loot: §4Off§r\nRemoved: drops nothing")
+    .button(dropsLoot() ? "Mobs drop loot: §2On§r\nKilled: drops items" : "Mobs drop loot: §4Off§r\nRemoved: drops nothing")
     .button("Back");
   const response = await show(form, player);
   if (!response) return;
@@ -450,7 +450,7 @@ async function typesMenu(player) {
     const on = !dropsLoot();
     world.setDynamicProperty(KEY_DROPS, on);
     player.sendMessage(
-      `${PREFIX}§e${on ? "Cleaned-up mobs now drop their items (but no XP)." : "Cleaned-up mobs no longer drop anything."}`
+      `${PREFIX}§e${on ? "Cleaned-up mobs now drop their items." : "Cleaned-up mobs no longer drop anything."}`
     );
     return typesMenu(player);
   }
