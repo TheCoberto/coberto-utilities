@@ -440,7 +440,7 @@ async function typesMenu(player) {
   for (const group of GROUPS) form.button(group.title);
   form
     .button("Mobs from other add-ons")
-    .button(dropsLoot() ? "Mobs drop loot: §2On§r\nKilled, so they drop their items (no XP)" : "Mobs drop loot: §4Off§r\nRemoved without dropping anything")
+    .button(dropsLoot() ? "Mobs drop loot: §2On§r\nKilled: drops items, no XP" : "Mobs drop loot: §4Off§r\nRemoved: drops nothing")
     .button("Back");
   const response = await show(form, player);
   if (!response) return;
