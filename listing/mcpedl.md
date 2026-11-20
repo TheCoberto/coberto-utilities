@@ -8,10 +8,10 @@ Needs before posting: a LootLabs link and a Google Drive file for the .mcaddon.
 Coberto's Utilities: Server Tools, Classes, Slots, Prank Button and More
 
 ## Short description
-An all-in-one toolkit for servers and Realms: world cleanup, teams, classes, a slot machine, mob money, AFK rewards, loot crates, a music jukebox, adventure zones and a prank button.
+An all-in-one toolkit for servers: world cleanup, teams, classes, a slot machine, mob money, AFK rewards, loot crates, a music jukebox, adventure zones and a prank button.
 
 ## Introduction
-Running a server or Realm means juggling a pile of separate add-ons. Coberto's Utilities puts the tools I use on my own server into one pack: an economy with mob money, activity rewards and a slot machine to spend it on, 15 player classes, loot crates for events, a music selector for spawn, adventure zones, team PvP protection, lag cleanup and a big red button nobody should push. Everything is set up in game with menus and commands, and saved with the world.
+Running a server means juggling a pile of separate add-ons. Coberto's Utilities puts the tools I use on my own server into one pack: an economy with mob money, activity rewards and a slot machine to spend it on, 15 player classes, loot crates for events, a music selector for spawn, adventure zones, team PvP protection, lag cleanup and a big red button nobody should push. Everything is set up in game with menus and commands, and saved with the world.
 
 ## Description
 **World Cleanup**
