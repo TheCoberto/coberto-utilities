@@ -4,5 +4,6 @@
 	"coberto:crate": { "sound": "wood" },
 	"coberto:spooky_crate": { "sound": "wood" },
 	"coberto:holiday_crate": { "sound": "wood" },
-	"coberto:music_selector": { "sound": "wood" }
+	"coberto:music_selector": { "sound": "wood" },
+	"coberto:prank_button": { "sound": "stone" }
 }

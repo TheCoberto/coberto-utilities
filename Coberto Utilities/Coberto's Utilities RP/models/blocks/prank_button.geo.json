@@ -1,0 +1,49 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.coberto_prank_button",
+				"texture_width": 16,
+				"texture_height": 16
+			},
+			"bones": [
+				{
+					"name": "base",
+					"pivot": [ 0, 0, 0 ],
+					"cubes": [
+						{
+							"origin": [ -5, 0, -5 ], "size": [ 10, 2, 10 ],
+							"uv": {
+								"north": { "uv": [ 3, 14 ], "uv_size": [ 10, 2 ] },
+								"south": { "uv": [ 3, 14 ], "uv_size": [ 10, 2 ] },
+								"east": { "uv": [ 3, 14 ], "uv_size": [ 10, 2 ] },
+								"west": { "uv": [ 3, 14 ], "uv_size": [ 10, 2 ] },
+								"up": { "uv": [ 3, 3 ], "uv_size": [ 10, 10 ] },
+								"down": { "uv": [ 3, 3 ], "uv_size": [ 10, 10 ] }
+							}
+						}
+					]
+				},
+				{
+					"name": "cap",
+					"parent": "base",
+					"pivot": [ 0, 2, 0 ],
+					"cubes": [
+						{
+							"origin": [ -3, 2, -3 ], "size": [ 6, 3, 6 ],
+							"uv": {
+								"north": { "uv": [ 5, 5 ], "uv_size": [ 6, 3 ], "material_instance": "cap" },
+								"south": { "uv": [ 5, 5 ], "uv_size": [ 6, 3 ], "material_instance": "cap" },
+								"east": { "uv": [ 5, 5 ], "uv_size": [ 6, 3 ], "material_instance": "cap" },
+								"west": { "uv": [ 5, 5 ], "uv_size": [ 6, 3 ], "material_instance": "cap" },
+								"up": { "uv": [ 5, 5 ], "uv_size": [ 6, 6 ], "material_instance": "cap" },
+								"down": { "uv": [ 5, 5 ], "uv_size": [ 6, 6 ], "material_instance": "cap" }
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
