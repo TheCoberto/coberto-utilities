@@ -1,3 +1,9 @@
+1.12.0
+- New cleanup menu: operators run /thecoberto:cleanup to clean up now or choose what gets cleaned up
+- Set up an automatic cleanup every so many minutes or hours, with an optional warning
+- Choose hostile mobs, animals, dropped items, projectiles, boats, minecarts and mobs from other add-ons
+- Named, tamed, leashed and ridden mobs are never removed, and cleaned-up mobs no longer drop loot
+
 1.11.0
 - The Prank Button's chicken swarm is now a Killer Chicken swarm: they chase and peck whoever pushed the button, and can kill them
 - Killer Chickens cluck and hop around like crazy, then vanish in a puff of smoke
