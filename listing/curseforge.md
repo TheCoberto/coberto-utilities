@@ -1,19 +1,21 @@
-# MCPEDL listing: Coberto's Utilities
+# CurseForge listing: Coberto's Utilities
 
-Post: not posted yet (new post, Add-Ons category; Scripts also fits)
-Images: promo/banner.png (thumbnail), promo/logo.png. Screenshots worth taking: the Prank Button, the Slot Machine menu, the Music Selector's "Now Playing" label, the class menu, a loot crate popping.
-Needs before posting: a LootLabs link and a Google Drive file for the .mcaddon.
+Paste these into the CurseForge Authors Console. Once the project is approved, CurseForge syncs it to MCPEDL.
 
-## Title
-Coberto's Utilities: Server Tools, Classes, Slots, Prank Button and More
+## Project
 
-## Short description
-An all-in-one toolkit for servers: world cleanup, teams, classes, a slot machine, mob money, AFK rewards, loot crates, a music jukebox, adventure zones and a prank button.
-
-## Introduction
-Running a server means juggling a pile of separate add-ons. Coberto's Utilities puts the tools I use on my own server into one pack: an economy with mob money, activity rewards and a slot machine to spend it on, 15 player classes, loot crates for events, a music selector for spawn, adventure zones, team PvP protection, lag cleanup and a big red button nobody should push. Everything is set up in game with menus and commands, and saved with the world.
+- **Name:** Coberto's Utilities: Server Tools, Classes, Slots, Prank Button and More
+- **Slug:** `cobertos-utilities` (new project, so any free slug works)
+- **Summary:** An all-in-one toolkit for servers: world cleanup, teams, classes, a slot machine, mob money, AFK rewards, loot crates, a music jukebox, adventure zones and a prank button.
+- **Class:** Minecraft Bedrock, Addons
+- **Project Distribution** (License section): allow third-party distribution, or it won't show on MCPEDL
+- **Logo:** promo/logo.png
+- **Gallery:** promo/banner.png titled `MCPEDL` (used as the MCPEDL thumbnail), plus screenshots: the Prank Button, the Slot Machine menu, the Music Selector's "Now Playing" label, the class menu, a loot crate popping.
 
 ## Description
+
+Running a server means juggling a pile of separate add-ons. Coberto's Utilities puts the tools I use on my own server into one pack: an economy with mob money, activity rewards and a slot machine to spend it on, 15 player classes, loot crates for events, a music selector for spawn, adventure zones, team PvP protection, lag cleanup and a big red button nobody should push. Everything is set up in game with menus and commands, and saved with the world.
+
 **World Cleanup**
 
 Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic timer, and choose exactly what gets removed: any vanilla mob, dropped items, projectiles, boats, minecarts or mobs from other add-ons. View the full list of what the last cleanup removed, and optionally let cleaned-up mobs drop their items. Named, tamed, leashed and ridden mobs are never removed.
@@ -53,35 +55,52 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 - **Gamemode shortcuts**: `/gms`, `/gmc`, `/gma` and `/gmsp`, with an optional player target.
 - **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server.
 
-## Latest changes (1.14.0)
+### Installation
+
+1. Download the .mcaddon and open it. Minecraft imports both packs.
+2. Create or edit a world, turn on the Coberto's Utilities behavior pack (the resource pack is added with it), and turn on the **Beta APIs** experiment.
+3. Don't use it alongside my standalone World Cleanup, Teams or Slot Machine add-ons. They're already included here.
+
+### Supported Minecraft versions
+
+1.26.60 and newer (Beta APIs experiment required)
+
+### Changelog
+
+**1.14.2**
+- World Cleanup: the cleanup report and chat message now use proper plurals (like 4 Creepers)
+
+**1.14.1**
+- New pack icon
+
+**1.14.0**
 - World Cleanup: every vanilla mob can now be cleaned up, including the newest ones (new mobs start off)
 - World Cleanup: fixed the evoker and zombie villager switches not removing anything
 - World Cleanup: View last cleanup shows everything the last cleanup removed, who ran it and when
 - World Cleanup: new Mobs drop loot switch (off by default)
 
-1.13.0
+**1.13.0**
 - Prank Button: new option to hide the floating sign
 
-1.12.0
+**1.12.0**
 - New cleanup menu: operators run /thecoberto:cleanup to clean up now or choose what gets cleaned up
 - Set up an automatic cleanup every so many minutes or hours, with an optional warning
 - Choose hostile mobs, animals, dropped items, projectiles, boats, minecarts and mobs from other add-ons
 - Named, tamed, leashed and ridden mobs are never removed
 
-1.11.0
+**1.11.0**
 - The Prank Button's chicken swarm is now a Killer Chicken swarm that chases and pecks whoever pushed the button
 - Set how many chickens, how long they chase and how hard they peck
 
-1.10.0
+**1.10.0**
 - New Prank Button block
 
-## Installation
-1. Download the .mcaddon and open it. Minecraft imports both packs.
-2. Create or edit a world, turn on the Coberto's Utilities behavior pack (the resource pack is added with it), and turn on the **Beta APIs** experiment.
-3. Don't use it alongside my standalone World Cleanup, Teams or Slot Machine add-ons. They're already included here.
+## File
 
-## Supported Minecraft versions
-1.26.60 and newer (Beta APIs experiment required)
+- **File:** `builds\Coberto's-Utilities-1.14.2.mcaddon`
+- **Display name:** Coberto's Utilities 1.14.2
+- **Release type:** Release
+- **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
+- **Changelog:**
 
-## Downloads
-LootLabs Download (support me!): (add link)
+- World Cleanup: the cleanup report and chat message now use proper plurals (like 4 Creepers)
