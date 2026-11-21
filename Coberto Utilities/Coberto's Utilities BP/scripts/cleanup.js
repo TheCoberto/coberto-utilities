@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
 
-// World Cleanup (copied from the world-cleanup repo; keep the two the same): removes chosen mobs, dropped items, vehicles and the like from
+// World Cleanup: removes chosen mobs, dropped items, vehicles and the like from
 // every loaded chunk, by hand or on a timer.
 //
 // - /thecoberto:cleanup (operators) opens the menu.
