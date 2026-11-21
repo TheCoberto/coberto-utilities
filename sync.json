@@ -1,0 +1,46 @@
+{
+  "packs": [
+    {
+      "source": "../world-cleanup",
+      "from": "TheCoberto's CleanupFunction/CleanupFunctionBP",
+      "to": "Coberto Utilities/Coberto's Utilities BP",
+      "files": [
+        { "from": "scripts/main.js", "to": "scripts/cleanup.js" },
+        "functions/cleanup.mcfunction"
+      ]
+    },
+    {
+      "source": "../teams",
+      "from": ".",
+      "to": "Coberto Utilities/Coberto's Utilities BP",
+      "files": [ "scripts/teams.js" ]
+    },
+    {
+      "source": "../slot-machine",
+      "from": "TheCoberto's Slots/Slots BP",
+      "to": "Coberto Utilities/Coberto's Utilities BP",
+      "files": [
+        "scripts/slot_machine.js",
+        "functions/slots_*.mcfunction",
+        "blocks/slot_machine.json"
+      ]
+    },
+    {
+      "source": "../slot-machine",
+      "from": "TheCoberto's Slots/Slots RP",
+      "to": "Coberto Utilities/Coberto's Utilities RP",
+      "files": [ "textures/blocks/slot_machine_*.png" ],
+      "json": [
+        { "file": "blocks.json", "path": "", "keys": [ "coberto:slot_machine" ] },
+        {
+          "file": "textures/terrain_texture.json",
+          "path": "texture_data",
+          "keys": [ "coberto_slot_machine_front", "coberto_slot_machine_side", "coberto_slot_machine_top", "coberto_slot_machine_bottom" ]
+        }
+      ],
+      "lang": [
+        { "file": "texts/en_US.lang", "keys": [ "tile.coberto:slot_machine.name" ] }
+      ]
+    }
+  ]
+}
