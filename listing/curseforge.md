@@ -24,7 +24,7 @@ Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic time
 - **Mob Money**: players earn Money for kills, with bigger rewards for bosses (up to 1,000 for the Ender Dragon). Choose which mobs pay and how much. Off by default; turn on with `/ev:mobmoney true`.
 - **Activity Rewards**: players earn Money for every few minutes they're active (default 100 every 10 minutes). Off by default; `/ev:activity true`.
 - **AFK detection**: players who stop moving get a "You are AFK!" title and an `afk` tag, and their rewards pause until they're back.
-- **Slot Machine**: a block that opens the Mystical Slots menu. Bet 100 on Low Risk or 10,000 as a High Roller.
+- **Mystical Slots**: a Slot Machine block that opens the Mystical Slots menu. Bet 100 on Low Risk or 10,000 as a High Roller.
 
 **Classes**
 
@@ -59,7 +59,7 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 1. Download the .mcaddon and open it. Minecraft imports both packs.
 2. Create or edit a world, turn on the Coberto's Utilities behavior pack (the resource pack is added with it), and turn on the **Beta APIs** experiment.
-3. Don't use it alongside my standalone World Cleanup, Teams, Slot Machine or Transfer Player add-ons. They're already included here.
+3. Don't use it alongside my standalone World Cleanup, Teams, Mystical Slots or Transfer Player add-ons. They're already included here.
 
 ### Supported Minecraft versions
 
