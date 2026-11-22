@@ -53,13 +53,13 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 **Admin shortcuts**
 - **Creeper anti-grief**: creeper explosions still hurt but don't break blocks. Toggle with `/ev:creepergriefing`.
 - **Gamemode shortcuts**: `/gms`, `/gmc`, `/gma` and `/gmsp`, with an optional player target.
-- **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server.
+- **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server. Works from chat, command blocks and NPC buttons, so an NPC can send whoever clicks it (`@initiator`) to your minigame server.
 
 ### Installation
 
 1. Download the .mcaddon and open it. Minecraft imports both packs.
 2. Create or edit a world, turn on the Coberto's Utilities behavior pack (the resource pack is added with it), and turn on the **Beta APIs** experiment.
-3. Don't use it alongside my standalone World Cleanup, Teams or Slot Machine add-ons. They're already included here.
+3. Don't use it alongside my standalone World Cleanup, Teams, Slot Machine or Transfer Player add-ons. They're already included here.
 
 ### Supported Minecraft versions
 
