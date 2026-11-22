@@ -67,6 +67,9 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ### Changelog
 
+**1.15.0**
+- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
+
 **1.14.3**
 - Behind-the-scenes cleanup, no change in game
 
@@ -100,10 +103,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ## File
 
-- **File:** `builds\Coberto's-Utilities-1.14.3.mcaddon`
-- **Display name:** Coberto's Utilities 1.14.3
+- **File:** `builds\Coberto's-Utilities-1.15.0.mcaddon`
+- **Display name:** Coberto's Utilities 1.15.0
 - **Release type:** Release
 - **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
 - **Changelog:**
 
-- Behind-the-scenes cleanup, no change in game
+- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
