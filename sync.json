@@ -24,8 +24,8 @@
       "files": [ "scripts/teams.js" ]
     },
     {
-      "source": "../slot-machine",
-      "from": "TheCoberto's Slots/Slots BP",
+      "source": "../mystical-slots",
+      "from": "TheCoberto's Mystical Slots/Mystical Slots BP",
       "to": "Coberto Utilities/Coberto's Utilities BP",
       "files": [
         "scripts/slot_machine.js",
@@ -34,8 +34,8 @@
       ]
     },
     {
-      "source": "../slot-machine",
-      "from": "TheCoberto's Slots/Slots RP",
+      "source": "../mystical-slots",
+      "from": "TheCoberto's Mystical Slots/Mystical Slots RP",
       "to": "Coberto Utilities/Coberto's Utilities RP",
       "files": [ "textures/blocks/slot_machine_*.png" ],
       "json": [
