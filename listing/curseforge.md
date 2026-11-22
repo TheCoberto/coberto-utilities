@@ -67,6 +67,9 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ### Changelog
 
+**1.14.3**
+- Behind-the-scenes cleanup, no change in game
+
 **1.14.2**
 - World Cleanup: the cleanup report and chat message now use proper plurals (like 4 Creepers)
 
@@ -97,10 +100,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ## File
 
-- **File:** `builds\Coberto's-Utilities-1.14.2.mcaddon`
-- **Display name:** Coberto's Utilities 1.14.2
+- **File:** `builds\Coberto's-Utilities-1.14.3.mcaddon`
+- **Display name:** Coberto's Utilities 1.14.3
 - **Release type:** Release
 - **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
 - **Changelog:**
 
-- World Cleanup: the cleanup report and chat message now use proper plurals (like 4 Creepers)
+- Behind-the-scenes cleanup, no change in game

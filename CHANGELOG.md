@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.3
+
+- Behind-the-scenes cleanup, no change in game
+
 ## 1.14.2
 
 - The cleanup report and chat message now use proper plurals (like 4 Creepers)
