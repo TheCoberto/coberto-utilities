@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0
+
+- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
+
 ## 1.14.3
 
 - Behind-the-scenes cleanup, no change in game
