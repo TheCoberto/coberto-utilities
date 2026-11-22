@@ -10,6 +10,14 @@
       ]
     },
     {
+      "source": "../transfer-player",
+      "from": ".",
+      "to": "Coberto Utilities/Coberto's Utilities BP",
+      "files": [
+        { "from": "scripts/main.js", "to": "scripts/transfer.js" }
+      ]
+    },
+    {
       "source": "../teams",
       "from": ".",
       "to": "Coberto Utilities/Coberto's Utilities BP",
