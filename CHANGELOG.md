@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Teams: lava, flint and steel and fire charges can't be used within 5 blocks of a civilian or someone in an adventure zone, and civilians can't use them near other players
+
 ## 1.16.0
 
 - Mystical Slots: only operators and players in creative mode can break a Slot Machine

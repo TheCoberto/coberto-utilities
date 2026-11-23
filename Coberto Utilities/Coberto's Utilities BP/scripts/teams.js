@@ -8,6 +8,7 @@ import {
 
 // Teams: stops player-vs-player damage between teammates, for civilians and
 // inside adventure zones. Operators set teams up in game with /ev:team*.
+// Lava and fire can't be used near civilians or in adventure zones.
 //
 // This file is the same in the Teams pack and in Coberto's Utilities.
 // Keep the two copies the same.
@@ -78,6 +79,26 @@ world.beforeEvents.entityHurt.subscribe(
 	},
 	{ entityTypes: ["minecraft:player"] }
 );
+
+// Lava and fire hurt without an attacker, so the check above can't catch them.
+// Instead, they can't be used near protected players (or by them near anyone).
+const FIRE_ITEMS = ["minecraft:lava_bucket", "minecraft:flint_and_steel", "minecraft:fire_charge"];
+const FIRE_RADIUS = 5;
+
+const isProtected = (player) => player.hasTag(CIVILIAN_TAG) || player.hasTag(ADVENTURE_ZONE_TAG);
+
+world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+	const { player, block, itemStack } = event;
+	if (!itemStack || !FIRE_ITEMS.includes(itemStack.typeId)) return;
+	const at = { x: block.location.x + 0.5, y: block.location.y + 0.5, z: block.location.z + 0.5 };
+	const userProtected = isProtected(player);
+	const near = block.dimension.getPlayers({ location: at, maxDistance: FIRE_RADIUS })
+		.find((p) => p.id !== player.id && (userProtected || isProtected(p)));
+	if (!near) return;
+	event.cancel = true;
+	const name = near.name;
+	system.run(() => player.isValid && player.onScreenDisplay.setActionBar(`§cYou can't use lava or fire this close to ${name}.`));
+});
 
 // ---------- Commands ----------
 
