@@ -67,6 +67,9 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ### Changelog
 
+**1.16.0**
+- Mystical Slots: only operators and players in creative mode can break a Slot Machine
+
 **1.15.0**
 - Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
 
@@ -103,10 +106,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ## File
 
-- **File:** `builds\Coberto's-Utilities-1.15.0.mcaddon`
-- **Display name:** Coberto's Utilities 1.15.0
+- **File:** `builds\Coberto's-Utilities-1.16.0.mcaddon`
+- **Display name:** Coberto's Utilities 1.16.0
 - **Release type:** Release
 - **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
 - **Changelog:**
 
-- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
+- Mystical Slots: only operators and players in creative mode can break a Slot Machine

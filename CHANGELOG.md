@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0
+
+- Mystical Slots: only operators and players in creative mode can break a Slot Machine
+
 ## 1.15.0
 
 - Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
