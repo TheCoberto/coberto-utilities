@@ -13,7 +13,7 @@ import { CUSTOM_SONGS } from "./custom_songs.js";
 // and plays its songs like a jukebox, heard only nearby. Each player has to
 // wait a while between queueing songs. A floating label above every selector
 // shows "Now Playing: <song>". Operators change the price, cooldown, which
-// songs can be queued and the autoplay loop from the selector or /ev:music.
+// songs can be queued and the autoplay loop from the selector or /thecoberto:music.
 
 const SETTINGS_KEY = "thecoberto:music";
 const COOLDOWN_KEY = "thecoberto:music_cooldown"; // on the player: time (ms) they can queue again
@@ -248,7 +248,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 
 	customCommandRegistry.registerCommand(
 		{
-			name: "ev:music",
+			name: "thecoberto:music",
 			description: "Change the Music Selector settings",
 			permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
 			cheatsRequired: false,
@@ -256,7 +256,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 		(origin) => {
 			const player = origin.sourceEntity;
 			if (player?.typeId !== "minecraft:player") {
-				return { status: CustomCommandStatus.Failure, message: "Run /ev:music from in-game chat." };
+				return { status: CustomCommandStatus.Failure, message: "Run /thecoberto:music from in-game chat." };
 			}
 			system.run(() => showWhenChatCloses(player, settingsMenu));
 			return { status: CustomCommandStatus.Success, message: "Close chat to open the music settings." };
@@ -265,14 +265,14 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 
 	customCommandRegistry.registerCommand(
 		{
-			name: "ev:musicskip",
+			name: "thecoberto:musicskip",
 			description: "Skip the song at the nearest Music Selector",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
 		},
 		(origin) => {
 			const from = origin.sourceEntity ?? origin.sourceBlock;
-			if (!from) return { status: CustomCommandStatus.Failure, message: "Run /ev:musicskip near a Music Selector." };
+			if (!from) return { status: CustomCommandStatus.Failure, message: "Run /thecoberto:musicskip near a Music Selector." };
 			const dimension = from.dimension;
 			const location = from.location;
 			system.run(() => {

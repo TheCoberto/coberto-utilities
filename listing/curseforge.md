@@ -21,18 +21,18 @@ Running a server means juggling a pile of separate add-ons. Coberto's Utilities 
 Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic timer, and choose exactly what gets removed: any vanilla mob, dropped items, projectiles, boats, minecarts or mobs from other add-ons. View the full list of what the last cleanup removed, and optionally let cleaned-up mobs drop their items. Named, tamed, leashed and ridden mobs are never removed.
 
 **Economy**
-- **Mob Money**: players earn Money for kills, with bigger rewards for bosses (up to 1,000 for the Ender Dragon). Choose which mobs pay and how much. Off by default; turn on with `/ev:mobmoney true`.
-- **Activity Rewards**: players earn Money for every few minutes they're active (default 100 every 10 minutes). Off by default; `/ev:activity true`.
+- **Mob Money**: players earn Money for kills, with bigger rewards for bosses (up to 1,000 for the Ender Dragon). Choose which mobs pay and how much. Off by default; turn on with `/thecoberto:mobmoney true`.
+- **Activity Rewards**: players earn Money for every few minutes they're active (default 100 every 10 minutes). Off by default; `/thecoberto:activity true`.
 - **AFK detection**: players who stop moving get a "You are AFK!" title and an `afk` tag, and their rewards pause until they're back.
 - **Mystical Slots**: a Slot Machine block that opens the Mystical Slots menu. Bet 100 on Low Risk or 10,000 as a High Roller.
 
 **Classes**
 
-15 classes with lasting effects and abilities: Warrior, Acrobat, Ghoul, Pyro, Aquarian, Glider, Paladin, Sentinel, Miner, Tank, Plaguebearer, Bard, Druid, Necromancer and Vampire. Pyro sets enemies on fire, Vampire heals on hits, and more. Classes stay through death. Operators set them with `/ev:setclass`, which also works from NPC buttons, so players can pick a class by clicking an NPC.
+15 classes with lasting effects and abilities: Warrior, Acrobat, Ghoul, Pyro, Aquarian, Glider, Paladin, Sentinel, Miner, Tank, Plaguebearer, Bard, Druid, Necromancer and Vampire. Pyro sets enemies on fire, Vampire heals on hits, and more. Classes stay through death. Operators set them with `/thecoberto:setclass`, which also works from NPC buttons, so players can pick a class by clicking an NPC.
 
 **Loot Crates**
 
-Crate, Spooky Crate and Holiday Crate blocks to hide around the map for events. Opening one pops out random loot (diamonds, totems, shulker boxes, and very rarely an Elytra or mace parts) and the crate disappears. Operators can change every crate's loot and odds with `/ev:crates`.
+Crate, Spooky Crate and Holiday Crate blocks to hide around the map for events. Opening one pops out random loot (diamonds, totems, shulker boxes, and very rarely an Elytra or mace parts) and the crate disappears. Operators can change every crate's loot and odds with `/thecoberto:crates`.
 
 **Music Selector**
 
@@ -44,16 +44,16 @@ A big red button under a "Don't Push This Button" sign. Whoever pushes it gets p
 
 **Adventure Zones**
 
-Areas that switch players to Adventure mode when they walk in and back to Survival when they leave. Create one with `/ev:zonecreate <name> <radius>` and edit it with `/ev:zone`, including custom enter and leave messages. No more command blocks.
+Areas that switch players to Adventure mode when they walk in and back to Survival when they leave. Create one with `/thecoberto:zonecreate <name> <radius>` and edit it with `/thecoberto:zone`, including custom enter and leave messages. No more command blocks.
 
 **Teams**
 
-Stops teammates, civilians and players in adventure zones from hurting each other. Arrows, tridents and pets count too. Set up with `/ev:teamcreate`, `/ev:teamjoin` and `/ev:civilian`; anyone can see the teams with `/ev:teams`.
+Stops teammates, civilians and players in adventure zones from hurting each other. Arrows, tridents and pets count too. Set up with `/thecoberto:teamcreate`, `/thecoberto:teamjoin` and `/thecoberto:civilian`; anyone can see the teams with `/thecoberto:teams`.
 
 **Admin shortcuts**
-- **Creeper anti-grief**: creeper explosions still hurt but don't break blocks. Toggle with `/ev:creepergriefing`.
+- **Creeper anti-grief**: creeper explosions still hurt but don't break blocks. Toggle with `/thecoberto:creepergriefing`.
 - **Gamemode shortcuts**: `/gms`, `/gmc`, `/gma` and `/gmsp`, with an optional player target.
-- **Transfer Player**: `/ev:transfer <players> <ip> <port>` sends players to another server. Works from chat, command blocks and NPC buttons, so an NPC can send whoever clicks it (`@initiator`) to your minigame server.
+- **Transfer Player**: `/thecoberto:transfer <players> <ip> <port>` sends players to another server. Works from chat, command blocks and NPC buttons, so an NPC can send whoever clicks it (`@initiator`) to your minigame server.
 
 ### Installation
 
@@ -74,7 +74,7 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 - Mystical Slots: only operators and players in creative mode can break a Slot Machine
 
 **1.15.0**
-- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /ev:transfer @initiator <ip> <port>
+- Transfer Player: command blocks and NPC buttons can now send players to another server, like an NPC that runs /thecoberto:transfer @initiator <ip> <port>
 
 **1.14.3**
 - Behind-the-scenes cleanup, no change in game

@@ -7,7 +7,7 @@ import {
 } from "@minecraft/server";
 
 // Teams: stops player-vs-player damage between teammates, for civilians and
-// inside adventure zones. Operators set teams up in game with /ev:team*.
+// inside adventure zones. Operators set teams up in game with /thecoberto:team*.
 // Lava and fire can't be used near civilians or in adventure zones.
 //
 // This file is the same in the Teams pack and in Coberto's Utilities.
@@ -118,7 +118,7 @@ const names = (players) => players.map((p) => p.name).join(", ");
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	registry.registerCommand(
 		{
-			name: "ev:teamcreate",
+			name: "thecoberto:teamcreate",
 			description: "Create a team. Its members are the players with a tag of the same name.",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.String, name: "team" }],
@@ -133,20 +133,20 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 				saveTeams([...getTeams(), name]);
 				world.sendMessage(`${PREFIX} Created team §e${name}§r. Teammates can't hurt each other.`);
 			});
-			return ok(`Add players with /ev:teamjoin <players> ${name}`);
+			return ok(`Add players with /thecoberto:teamjoin <players> ${name}`);
 		}
 	);
 
 	registry.registerCommand(
 		{
-			name: "ev:teamdelete",
+			name: "thecoberto:teamdelete",
 			description: "Delete a team and take everyone off it",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.String, name: "team" }],
 		},
 		(origin, name) => {
 			const team = findTeam(name);
-			if (!team) return fail(`There's no team called ${name}. See /ev:teams.`);
+			if (!team) return fail(`There's no team called ${name}. See /thecoberto:teams.`);
 			later(() => {
 				saveTeams(getTeams().filter((t) => t !== team));
 				for (const p of world.getPlayers({ tags: [team] })) p.removeTag(team);
@@ -158,7 +158,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:teamjoin",
+			name: "thecoberto:teamjoin",
 			description: "Put players on a team (and take them off any other team)",
 			...operatorsOnly,
 			mandatoryParameters: [
@@ -168,7 +168,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 		},
 		(origin, players, name) => {
 			const team = findTeam(name);
-			if (!team) return fail(`There's no team called ${name}. Create it with /ev:teamcreate ${name}`);
+			if (!team) return fail(`There's no team called ${name}. Create it with /thecoberto:teamcreate ${name}`);
 			if (!players.length) return fail("No players matched.");
 			later(() => {
 				for (const p of players) {
@@ -184,7 +184,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:teamleave",
+			name: "thecoberto:teamleave",
 			description: "Take players off their team",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.PlayerSelector, name: "players" }],
@@ -206,7 +206,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:civilian",
+			name: "thecoberto:civilian",
 			description: "Make players civilians (no PvP either way), or not",
 			...operatorsOnly,
 			mandatoryParameters: [
@@ -234,7 +234,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:teams",
+			name: "thecoberto:teams",
 			description: "List the teams and who's on them",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
@@ -248,7 +248,7 @@ function describeTeams() {
 	const online = world.getPlayers();
 	const lines = [];
 	if (!teams.length) {
-		lines.push(`${PREFIX} No teams yet. Operators can make one with /ev:teamcreate <name>.`);
+		lines.push(`${PREFIX} No teams yet. Operators can make one with /thecoberto:teamcreate <name>.`);
 	} else {
 		lines.push(`${PREFIX} ${teams.length} team(s). Online members:`);
 		for (const t of teams) {

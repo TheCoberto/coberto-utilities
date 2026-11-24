@@ -9,7 +9,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 // Loot crates: Crate, Spooky Crate and Holiday Crate blocks to hide around the
 // map for events. Opening one pops out random loot and the crate disappears.
-// Operators edit what each crate can drop with /ev:crates (saved in the world).
+// Operators edit what each crate can drop with /thecoberto:crates (saved in the world).
 
 const SETTINGS_KEY = "thecoberto:crates";
 
@@ -159,7 +159,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 
 	customCommandRegistry.registerCommand(
 		{
-			name: "ev:crates",
+			name: "thecoberto:crates",
 			description: "Change what loot crates can drop",
 			permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
 			cheatsRequired: false,
@@ -167,7 +167,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 		(origin) => {
 			const player = origin.sourceEntity;
 			if (player?.typeId !== "minecraft:player") {
-				return { status: CustomCommandStatus.Failure, message: "Run /ev:crates from in-game chat." };
+				return { status: CustomCommandStatus.Failure, message: "Run /thecoberto:crates from in-game chat." };
 			}
 			system.run(() => showWhenChatCloses(player, mainMenu));
 			return { status: CustomCommandStatus.Success, message: "Close chat to open the crate settings." };
@@ -175,7 +175,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 	);
 });
 
-// ---------- Settings menus (/ev:crates) ----------
+// ---------- Settings menus (/thecoberto:crates) ----------
 
 // A form can't open while chat is still open, so keep trying for ~10 seconds.
 async function showWhenChatCloses(player, menu, tries = 0) {

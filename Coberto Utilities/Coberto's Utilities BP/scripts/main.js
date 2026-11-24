@@ -33,7 +33,7 @@ world.beforeEvents.explosion.subscribe((event) => {
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
   customCommandRegistry.registerCommand(
     {
-      name: "ev:creepergriefing",
+      name: "thecoberto:creepergriefing",
       description: "Choose whether creeper explosions break blocks",
       permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
       cheatsRequired: false,
@@ -43,7 +43,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       if (breakBlocks === undefined) {
         return {
           status: CustomCommandStatus.Success,
-          message: `Creepers ${creepersBreakBlocks() ? "§cbreak§r" : "§adon't break§r"} blocks. Use /ev:creepergriefing true or false to change it.`,
+          message: `Creepers ${creepersBreakBlocks() ? "§cbreak§r" : "§adon't break§r"} blocks. Use /thecoberto:creepergriefing true or false to change it.`,
         };
       }
       // World settings can't be saved from inside a command, so save next tick.

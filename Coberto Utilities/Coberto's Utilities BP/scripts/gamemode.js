@@ -12,10 +12,10 @@ import {
 // With no players given, they change the gamemode of whoever ran the command.
 
 const SHORTCUTS = [
-	{ name: "ev:gms", mode: GameMode.Survival, label: "Survival" },
-	{ name: "ev:gmc", mode: GameMode.Creative, label: "Creative" },
-	{ name: "ev:gma", mode: GameMode.Adventure, label: "Adventure" },
-	{ name: "ev:gmsp", mode: GameMode.Spectator, label: "Spectator" },
+	{ name: "thecoberto:gms", mode: GameMode.Survival, label: "Survival" },
+	{ name: "thecoberto:gmc", mode: GameMode.Creative, label: "Creative" },
+	{ name: "thecoberto:gma", mode: GameMode.Adventure, label: "Adventure" },
+	{ name: "thecoberto:gmsp", mode: GameMode.Spectator, label: "Spectator" },
 ];
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
