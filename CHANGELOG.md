@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+- Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...
+
 ## 1.17.0
 
 - Teams: lava, flint and steel and fire charges can't be used within 5 blocks of a civilian or someone in an adventure zone, and civilians can't use them near other players

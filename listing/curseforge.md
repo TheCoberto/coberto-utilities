@@ -67,6 +67,9 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ### Changelog
 
+**2.0.0**
+- Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...
+
 **1.17.0**
 - Lava, flint and steel and fire charges can't be used within 5 blocks of a civilian or someone in an adventure zone, and civilians can't use them near other players
 
@@ -109,10 +112,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ## File
 
-- **File:** `builds\Coberto's-Utilities-1.17.0.mcaddon`
-- **Display name:** Coberto's Utilities 1.17.0
+- **File:** `builds\Coberto's-Utilities-2.0.0.mcaddon`
+- **Display name:** Coberto's Utilities 2.0.0
 - **Release type:** Release
 - **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
 - **Changelog:**
 
-- Lava, flint and steel and fire charges can't be used within 5 blocks of a civilian or someone in an adventure zone, and civilians can't use them near other players
+- Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...
