@@ -112,7 +112,7 @@ const fail = (message) => ({ status: CustomCommandStatus.Failure, message });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	registry.registerCommand(
 		{
-			name: "ev:zonecreate",
+			name: "thecoberto:zonecreate",
 			description: "Make an adventure zone centered where you stand",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
@@ -124,8 +124,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 		},
 		(origin, name, radius, allHeights) => {
 			const place = sourcePlace(origin);
-			if (!place) return fail("Run /ev:zonecreate in game or from a command block.");
-			if (findZone(name)) return fail(`There's already a zone called ${name}. Use /ev:zone ${name} to change it.`);
+			if (!place) return fail("Run /thecoberto:zonecreate in game or from a command block.");
+			if (findZone(name)) return fail(`There's already a zone called ${name}. Use /thecoberto:zone ${name} to change it.`);
 			if (radius < 1) return fail("The radius must be at least 1.");
 			const zone = {
 				name,
@@ -146,7 +146,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:zonedelete",
+			name: "thecoberto:zonedelete",
 			description: "Delete an adventure zone",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
@@ -154,7 +154,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 		},
 		(origin, name) => {
 			const zone = findZone(name);
-			if (!zone) return fail(`No zone called ${name}. Use /ev:zones to see them.`);
+			if (!zone) return fail(`No zone called ${name}. Use /thecoberto:zones to see them.`);
 			system.run(() => {
 				zones = getZones().filter((z) => z !== zone);
 				saveZones();
@@ -165,21 +165,21 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:zones",
+			name: "thecoberto:zones",
 			description: "List the adventure zones",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
 		},
 		() => {
 			const list = getZones();
-			if (!list.length) return ok(`${PREFIX} No zones yet. Stand in the middle and use /ev:zonecreate <name> <radius>.`);
+			if (!list.length) return ok(`${PREFIX} No zones yet. Stand in the middle and use /thecoberto:zonecreate <name> <radius>.`);
 			return ok([`${PREFIX} ${list.length} zone(s):`, ...list.map((z) => ` ${describe(z)}`)].join("\n"));
 		}
 	);
 
 	registry.registerCommand(
 		{
-			name: "ev:zone",
+			name: "thecoberto:zone",
 			description: "Change an adventure zone, or pick one from a menu",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
@@ -187,11 +187,11 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 		},
 		(origin, name) => {
 			const player = origin.sourceEntity;
-			if (player?.typeId !== "minecraft:player") return fail("Run /ev:zone from in-game chat.");
+			if (player?.typeId !== "minecraft:player") return fail("Run /thecoberto:zone from in-game chat.");
 			let zone;
 			if (name !== undefined) {
 				zone = findZone(name);
-				if (!zone) return fail(`No zone called ${name}. Use /ev:zones to see them.`);
+				if (!zone) return fail(`No zone called ${name}. Use /thecoberto:zones to see them.`);
 			}
 			system.run(() => showWhenChatCloses(player, (p) => (zone ? editZone(p, zone) : zoneList(p))));
 			return ok("Close chat to open the zone settings.");
@@ -199,7 +199,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	);
 });
 
-// ---------- Menus (/ev:zone) ----------
+// ---------- Menus (/thecoberto:zone) ----------
 
 async function showWhenChatCloses(player, menu, tries = 0) {
 	try {

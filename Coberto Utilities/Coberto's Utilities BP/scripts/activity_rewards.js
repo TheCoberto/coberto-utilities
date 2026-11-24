@@ -10,7 +10,7 @@ import {
 // the slot machine) for every so many minutes they're active. Players who stop
 // moving are marked AFK: they get the "afk" tag, a big "You are AFK!" title,
 // and their reward timer pauses until they move again.
-// Operators set it up with the /ev:activity* and /ev:afk* commands.
+// Operators set it up with the /thecoberto:activity* and /thecoberto:afk* commands.
 
 const SETTINGS_KEY = "thecoberto:activity_rewards";
 const OBJECTIVE = "Money";
@@ -193,7 +193,7 @@ const fail = (message) => ({ status: CustomCommandStatus.Failure, message });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	registry.registerCommand(
 		{
-			name: "ev:activity",
+			name: "thecoberto:activity",
 			description: "Turn activity rewards on or off, or show the activity and AFK settings",
 			...operatorsOnly,
 			optionalParameters: [{ type: CustomCommandParamType.Boolean, name: "enabled" }],
@@ -210,7 +210,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:activityreward",
+			name: "thecoberto:activityreward",
 			description: "Set how much Money players get and how many minutes of activity it takes",
 			...operatorsOnly,
 			mandatoryParameters: [
@@ -231,7 +231,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:activitymessage",
+			name: "thecoberto:activitymessage",
 			description:
 				'Set the reward chat message (in quotes). {amount}, {player}, {minutes} fill in; & makes colors. "reset" = default',
 			...operatorsOnly,
@@ -249,7 +249,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:activitysound",
+			name: "thecoberto:activitysound",
 			description: 'Set the reward sound (like random.levelup or random.orb), or "none"',
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.String, name: "sound" }],
@@ -266,7 +266,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:afk",
+			name: "thecoberto:afk",
 			description: "Turn AFK detection on or off",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.Boolean, name: "enabled" }],
@@ -282,7 +282,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:afktime",
+			name: "thecoberto:afktime",
 			description: "Set how many seconds without moving before a player is AFK",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.Integer, name: "seconds" }],

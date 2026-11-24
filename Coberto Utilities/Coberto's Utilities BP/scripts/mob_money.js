@@ -7,7 +7,7 @@ import {
 } from "@minecraft/server";
 
 // Mob Money: players earn Money (the same scoreboard the slot machine uses)
-// for killing mobs. Operators set it up with the /ev:mobmoney* commands.
+// for killing mobs. Operators set it up with the /thecoberto:mobmoney* commands.
 // Settings are saved in the world, so they survive restarts.
 
 const SETTINGS_KEY = "thecoberto:mob_money";
@@ -160,12 +160,12 @@ const ok = (message) => ({ status: CustomCommandStatus.Success, message });
 const fail = (message) => ({ status: CustomCommandStatus.Failure, message });
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
-	registry.registerEnum("ev:mobmoneynotify", NOTIFY_MODES);
-	registry.registerEnum("ev:mobmoneypreset", PRESETS);
+	registry.registerEnum("thecoberto:mobmoneynotify", NOTIFY_MODES);
+	registry.registerEnum("thecoberto:mobmoneypreset", PRESETS);
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoney",
+			name: "thecoberto:mobmoney",
 			description: "Turn Mob Money on or off, or show its settings",
 			...operatorsOnly,
 			optionalParameters: [{ type: CustomCommandParamType.Boolean, name: "enabled" }],
@@ -182,7 +182,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoneyrange",
+			name: "thecoberto:mobmoneyrange",
 			description: "Set how much Money a mob kill pays (picked at random between min and max)",
 			...operatorsOnly,
 			mandatoryParameters: [
@@ -203,7 +203,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoneyadd",
+			name: "thecoberto:mobmoneyadd",
 			description: "Make a mob pay Money, optionally with its own min and max",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.EntityType, name: "mob" }],
@@ -230,7 +230,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoneyremove",
+			name: "thecoberto:mobmoneyremove",
 			description: "Stop a mob from paying Money",
 			...operatorsOnly,
 			mandatoryParameters: [{ type: CustomCommandParamType.EntityType, name: "mob" }],
@@ -248,16 +248,16 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoneypreset",
+			name: "thecoberto:mobmoneypreset",
 			description: "Choose which mobs pay Money: hostile (default list), all, or none",
 			...operatorsOnly,
-			mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "ev:mobmoneypreset" }],
+			mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "thecoberto:mobmoneypreset" }],
 		},
 		(origin, preset) => {
 			const announcements = {
 				hostile: "Hostile mobs now pay Money (bosses pay extra).",
 				all: "Every mob now pays Money.",
-				none: "No mobs pay Money. Add some with /ev:mobmoneyadd.",
+				none: "No mobs pay Money. Add some with /thecoberto:mobmoneyadd.",
 			};
 			changeSettings((s) => {
 				s.allMobs = preset === "all";
@@ -269,10 +269,10 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
 	registry.registerCommand(
 		{
-			name: "ev:mobmoneynotify",
+			name: "thecoberto:mobmoneynotify",
 			description: "Choose how players are told about Money from kills: chat, actionbar, both or none",
 			...operatorsOnly,
-			mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "ev:mobmoneynotify" }],
+			mandatoryParameters: [{ type: CustomCommandParamType.Enum, name: "thecoberto:mobmoneynotify" }],
 		},
 		(origin, mode) => {
 			changeSettings((s) => (s.notify = mode), `Kill rewards now show ${notifyText(mode)}.`);

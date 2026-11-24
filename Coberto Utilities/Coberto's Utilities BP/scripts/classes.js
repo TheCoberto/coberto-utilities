@@ -10,7 +10,7 @@ import {
 import { ActionFormData } from "@minecraft/server-ui";
 
 // ---------- Classes ----------
-// Players pick one class with /ev:class. Each class gives lasting effects and
+// Players pick one class with /thecoberto:class. Each class gives lasting effects and
 // sometimes a special ability. Picking a new class replaces the old one.
 // The class is saved on the player, so it stays after logging out or dying.
 
@@ -351,7 +351,7 @@ async function confirm(player, id) {
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	registry.registerCommand(
 		{
-			name: "ev:class",
+			name: "thecoberto:class",
 			description: "Choose your class (operators only; players get classes from NPCs)",
 			permissionLevel: CommandPermissionLevel.GameDirectors, // operators only
 			cheatsRequired: false,
@@ -368,17 +368,17 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 	);
 
 	// Operators use this for NPC buttons, command blocks and signs, like
-	// /ev:setclass @initiator pyro on an NPC button. "none" removes the class.
-	registry.registerEnum("ev:classname", [...IDS, "none"]);
+	// /thecoberto:setclass @initiator pyro on an NPC button. "none" removes the class.
+	registry.registerEnum("thecoberto:classname", [...IDS, "none"]);
 	registry.registerCommand(
 		{
-			name: "ev:setclass",
+			name: "thecoberto:setclass",
 			description: "Set players' class (none removes it). On an NPC button, use @initiator.",
 			permissionLevel: CommandPermissionLevel.GameDirectors,
 			cheatsRequired: false,
 			mandatoryParameters: [
 				{ type: CustomCommandParamType.PlayerSelector, name: "players" },
-				{ type: CustomCommandParamType.Enum, name: "ev:classname" },
+				{ type: CustomCommandParamType.Enum, name: "thecoberto:classname" },
 			],
 		},
 		(origin, players, name) => {
