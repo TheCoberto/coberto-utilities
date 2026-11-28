@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+- Kingdom: /kingdom sends players to the main server. Operators set where with /thecoberto:kingdomset <serverIp> <serverPort> [name]
+
 ## 2.1.0
 
 - Look Info: the block or mob you're looking at shows above the hotbar, with the add-on it's from and mob health. Turn it off or on with /thecoberto:lookinfo
