@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- Look Info: the block or mob you're looking at shows above the hotbar, with the add-on it's from and mob health. Turn it off or on with /thecoberto:lookinfo
+
 ## 2.0.0
 
 - Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...

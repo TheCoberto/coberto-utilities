@@ -17,6 +17,7 @@ import "./music_selector.js";
 import "./prank_button.js";
 import "./cleanup.js";
 import "./transfer.js";
+import "./look_info.js";
 
 // ---------- Creeper anti-grief ----------
 // World setting: true = creepers break blocks like vanilla. Off by default,
