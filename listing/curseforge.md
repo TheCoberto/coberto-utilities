@@ -34,6 +34,10 @@ Operators run `/thecoberto:cleanup` to clean up lag now or set an automatic time
 
 Crate, Spooky Crate and Holiday Crate blocks to hide around the map for events. Opening one pops out random loot (diamonds, totems, shulker boxes, and very rarely an Elytra or mace parts) and the crate disappears. Operators can change every crate's loot and odds with `/thecoberto:crates`.
 
+**Look Info**
+
+See what you're looking at: the block or mob's name shows above the hotbar, with the add-on it comes from and mob health. Works with blocks from other add-ons too. Each player can turn it off with `/thecoberto:lookinfo`.
+
 **Music Selector**
 
 A jukebox block for spawn. Players pay Money to queue a music disc, with a floating "Now Playing" label and a cooldown between requests. Each selector has its own queue, so different areas can play different music. Operators can set prices, skip songs and set up an autoplay loop for when nobody's queued anything.
