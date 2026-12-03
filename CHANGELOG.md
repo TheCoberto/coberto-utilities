@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+
+- Legacy World Reminder: tell players on join and every 10 minutes that this is a Bedrock-only Legacy World, and point them to `/kingdom` for the main server.
+
 ## 2.2.0
 
 - Kingdom: /kingdom sends players to the main server. Operators set where with /thecoberto:kingdomset <serverIp> <serverPort> [name]
