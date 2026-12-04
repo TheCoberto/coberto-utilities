@@ -75,6 +75,9 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ### Changelog
 
+**2.4.0**
+- World Vote: players vote for the next Legacy World with /vote (or /thecoberto:vote). The server's rotation sets the choices; reminders on join and every 30 minutes while a vote is open.
+
 **2.0.0**
 - Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...
 
@@ -120,10 +123,10 @@ Stops teammates, civilians and players in adventure zones from hurting each othe
 
 ## File
 
-- **File:** `builds\Coberto's-Utilities-2.0.0.mcaddon`
-- **Display name:** Coberto's Utilities 2.0.0
+- **File:** `builds\Coberto's-Utilities-2.4.0.mcaddon`
+- **Display name:** Coberto's Utilities 2.4.0
 - **Release type:** Release
 - **Game versions:** 1.26.60 and newer (Beta APIs experiment required)
 - **Changelog:**
 
-- Commands now use the thecoberto: namespace instead of ev: (like /thecoberto:transfer). Update command blocks and NPC buttons that use /ev:...
+- World Vote: players vote for the next Legacy World with /vote (or /thecoberto:vote). The server's rotation sets the choices; reminders on join and every 30 minutes while a vote is open.
