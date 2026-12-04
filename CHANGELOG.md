@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+
+- World Vote: players vote for the next Legacy World with /vote (or /thecoberto:vote). The server's rotation sets the choices; reminders on join and every 30 minutes while a vote is open.
+
 ## 2.3.0
 
 - Legacy World Reminder: tell players on join and every 10 minutes that this is a Bedrock-only Legacy World, and point them to `/kingdom` for the main server.
